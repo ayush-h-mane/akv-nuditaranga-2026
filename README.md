@@ -426,5 +426,5 @@ akv-nuditaranga-2026/
 ---
 
 ## 📜 Acknowledgements & Credits
-Developed with ❤️ for **Acharya Kannada Vedike (AKV)**.  
+Developed for **Acharya Kannada Vedike (AKV)**.  
 *ಸಿರಿಗನ್ನಡಂ ಗೆಲ್ಗೆ, ಸಿರಿಗನ್ನಡಂ ಬಾಳ್ಗೆ!* (Long live glorious Kannada!)
