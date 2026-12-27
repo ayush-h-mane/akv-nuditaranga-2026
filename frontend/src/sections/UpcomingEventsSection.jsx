@@ -242,7 +242,7 @@ export const UpcomingEventsSection = () => {
                         ) : (
                           <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-700 bg-amber-100/80 px-2.5 py-0.5 rounded-full mt-1.5">
                             <Loader2 className="w-3 h-3 animate-spin" />
-                            <span>Info Still loading</span>
+                            <span>{lang === "kn" ? "ಮಾಹಿತಿ ಇನ್ನೂ ಲೋಡ್ ಆಗುತ್ತಿದೆ" : "Info Still loading"}</span>
                           </span>
                         )}
                       </div>
@@ -273,7 +273,13 @@ export const UpcomingEventsSection = () => {
 
                     {hasDetails ? (
                       <div className="space-y-2 text-xs sm:text-sm text-stone-700">
-                        {ev.description && <p className="leading-relaxed">{ev.description}</p>}
+                        {ev.description && (
+                          <p className="leading-relaxed">
+                            {lang === "kn" && ev.description.includes("Brewing a grand wave of Kannada pride")
+                              ? "ಕನ್ನಡದ ಹೆಮ್ಮೆ, ಸಂಸ್ಕೃತಿ ಮತ್ತು ಸಂಭ್ರಮದ ಭವ್ಯ ಅಲೆ ಸಿದ್ಧವಾಗುತ್ತಿದೆ — ಶೀಘ್ರದಲ್ಲೇ ಲೋಡ್ ಆಗಲಿದೆ!"
+                              : ev.description}
+                          </p>
+                        )}
                         {ev.info && (
                           <div className="p-3 rounded-xl bg-white border border-stone-200 text-xs text-stone-600 flex items-start gap-2">
                             <Info className="w-4 h-4 text-kar-red shrink-0 mt-0.5" />
@@ -286,7 +292,7 @@ export const UpcomingEventsSection = () => {
                         <Loader2 className="w-4 h-4 text-amber-500 animate-spin shrink-0" />
                         <span>
                           {lang === "kn"
-                            ? "ಮಾಹಿತಿ ಇನ್ನೂ ಲೋಡ್ ಆಗುತ್ತಿದೆ... ಶೀಘ್ರದಲ್ಲೇ ನವೀಕರಿಸಲಾಗುವುದು."
+                            ? "ಮಾಹಿತಿ ಇನ್ನೂ ಲೋಡ್ ಆಗುತ್ತಿದೆ — ವಿವರ ಮತ್ತು ದಿನಾಂಕವನ್ನು ಶೀಘ್ರದಲ್ಲೇ ನವೀಕರಿಸಲಾಗುವುದು."
                             : "Info Still loading — event description, info, and date will be updated soon."}
                         </span>
                       </div>
@@ -300,7 +306,11 @@ export const UpcomingEventsSection = () => {
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-stone-900 to-stone-800 hover:from-kar-red hover:to-red-600 text-white text-xs font-bold transition-all shadow-sm"
                     >
-                      <span>Visit {ev.external_link.replace(/^https?:\/\//, "")}</span>
+                      <span>
+                        {lang === "kn"
+                          ? `${ev.external_link.replace(/^https?:\/\//, "")} ಗೆ ಭೇಟಿ ನೀಡಿ`
+                          : `Visit ${ev.external_link.replace(/^https?:\/\//, "")}`}
+                      </span>
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   )}

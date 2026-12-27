@@ -82,8 +82,8 @@ export const HeroSection = ({ onExploreNuditaranga, onKnowAbout, onOpenAuthTab, 
         <div className="relative inline-flex min-h-28 w-full max-w-[calc(100vw-2rem)] items-center justify-center gap-2 overflow-visible sm:min-h-40 sm:gap-5 mt-6 sm:mt-1 mb-5 px-3 sm:px-9 py-2.5 sm:py-4 rounded-2xl sm:rounded-3xl border-2 border-amber-300 bg-gradient-to-r from-red-800 via-kar-red to-red-800 shadow-[0_12px_35px_rgba(127,29,29,0.28)]">
           <span className="absolute inset-0 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-transparent via-white/10 to-transparent pointer-events-none" />
           <Sparkles className="relative z-30 hidden w-4 h-4 shrink-0 sm:block sm:w-8 sm:h-8 text-amber-300 motion-safe:animate-pulse" aria-hidden="true" />
-          <p className="relative z-30 text-center font-black font-display tracking-widest leading-tight text-amber-200 drop-shadow-[0_2px_8px_rgba(255,215,0,0.5)] max-w-[74%] text-2xl sm:text-5xl lg:text-6xl">
-            NUDITARANGA
+          <p className={`relative z-30 text-center font-black font-display tracking-widest leading-tight text-amber-200 drop-shadow-[0_2px_8px_rgba(255,215,0,0.5)] ${lang === "kn" ? "max-w-[80%] text-[clamp(1.8rem,8.5vw,3rem)] sm:text-5xl lg:text-6xl" : "max-w-[74%] text-2xl sm:text-5xl lg:text-6xl"}`}>
+            {lang === "kn" ? "ನುಡಿತರಂಗ" : "NUDITARANGA"}
           </p>
           <Sparkles className="relative z-30 hidden w-4 h-4 shrink-0 sm:block sm:w-8 sm:h-8 text-amber-300 motion-safe:animate-pulse" aria-hidden="true" />
           <button

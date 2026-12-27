@@ -2,7 +2,10 @@
   "production_version": "2.3.43",
   "staged_version": "2.3.44",
   "status": "STAGED_DEVELOPMENT",
-  "pending_changes": [],
+  "pending_changes": [
+    "Bilingual Translations: Translated NUDITARANGA hero banner and Upcoming Events ('Info Still loading', Nuditaranga - 2027 tagline, and Visit link) according to active English/Kannada language mode",
+    "Schedule Layout & UX Redesign: Replaced full-bleed dark schedule background with a compact light-framed showcase card, integrated 2026/2027 tabs in the header, and upgraded the 2027 preview card"
+  ],
   "history": [
     {
       "version": "2.3.43",
