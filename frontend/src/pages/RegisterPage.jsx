@@ -56,8 +56,15 @@ export const RegisterPage = ({
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <button
               type="button"
-              onClick={() => setCurrentView("/gallery")}
+              onClick={() => setCurrentView("/student", { subMode: "register" })}
               className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-kar-red to-red-600 text-white text-xs sm:text-sm font-bold shadow-md hover:brightness-110 cursor-pointer"
+            >
+              {lang === "kn" ? "ವಿದ್ಯಾರ್ಥಿ / ಸ್ವಯಂಸೇವಕ ನೋಂದಣಿ" : "Student / Volunteer Registration"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setCurrentView("/gallery")}
+              className="px-5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs sm:text-sm font-bold cursor-pointer"
             >
               {lang === "kn" ? "ಸಮುದಾಯ ಚಿತ್ರಶಾಲೆ ನೋಡಿ" : "Explore Community Gallery"}
             </button>

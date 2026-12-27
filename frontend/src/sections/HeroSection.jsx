@@ -132,7 +132,7 @@ export const HeroSection = ({ onExploreNuditaranga, onKnowAbout, onOpenAuthTab, 
               <button
                 onClick={() => setCurrentView?.("/student", { subMode: "register" })}
                 className="w-full sm:w-auto px-7 py-3.5 rounded-2xl text-sm sm:text-base font-extrabold text-kar-red bg-white border-2 border-kar-red/30 hover:border-kar-red transition-all flex items-center justify-center cursor-pointer"
-              >{lang === "kn" ? "ನೋಂದಣಿ" : "Register"}</button>
+              >{lang === "kn" ? "ವಿದ್ಯಾರ್ಥಿ / ಸ್ವಯಂಸೇವಕ ನೋಂದಣಿ" : "Student / Volunteer Register"}</button>
             </>
           )}
 

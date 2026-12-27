@@ -27,20 +27,21 @@ def get_events(
         if cached is not None:
             return cached
 
-    # Self-healing: ensure all initial events (including AKV-NT-11 Reel Contest) exist in database
-    try:
-        from ..seed import INITIAL_EVENTS
-        existing_eids = {e[0].upper() for e in db.query(Event.id).all() if e[0]}
-        missing_events = [e for e in INITIAL_EVENTS if e.get("id", "").upper() not in existing_eids]
-        if missing_events:
-            for init_ev in missing_events:
-                db.add(Event(**init_ev))
-            db.commit()
-            fast_cache.delete_prefix("events_")
-    except Exception:
-        db.rollback()
+    # One-time safe cleanup of unreferenced default events (AKV-NT-01..AKV-NT-11)
+    if not fast_cache.get("_default_events_cleaned"):
+        try:
+            default_ids = [f"AKV-NT-{i:02d}" for i in range(1, 12)]
+            reg_event_ids = {r[0] for r in db.query(Registration.event_id).distinct().all() if r[0]}
+            to_delete = [eid for eid in default_ids if eid not in reg_event_ids]
+            if to_delete:
+                db.query(Event).filter(Event.id.in_(to_delete)).delete(synchronize_session=False)
+                db.commit()
+                fast_cache.delete_prefix("events_")
+            fast_cache.set("_default_events_cleaned", True, ttl_seconds=86400)
+        except Exception:
+            db.rollback()
 
-    query = db.query(Event).filter(Event.id != "AKV-NT-11")
+    query = db.query(Event)
     if active_only:
         query = query.filter(Event.is_active == True)
     if norm_cat != "all":

@@ -3,6 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import { useModalAlert } from "../context/ModalAlertContext";
 import { api } from "../services/api";
 import { siteConfig } from "../config/siteConfig";
+import { AnimatedCounter } from "../components/AnimatedCounter";
 import {
   ShieldAlert,
   Users,
@@ -2121,19 +2122,25 @@ export const SuperAdminDashboard = ({ onNavigateHome, isDeveloperMode = false })
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div className="bg-white p-5 rounded-3xl border border-stone-200 shadow-xs">
                   <span className="text-[11px] font-bold text-stone-400 uppercase">Total Students</span>
-                  <p className="text-2xl font-extrabold text-stone-900 mt-1">{metrics?.total_students || 0}</p>
+                  <p className="text-2xl font-extrabold text-stone-900 mt-1">
+                    <AnimatedCounter value={metrics?.total_students || 0} />
+                  </p>
                   <span className="text-[10px] text-stone-500 font-semibold">Registered in Portal</span>
                 </div>
 
                 <div className="bg-white p-5 rounded-3xl border border-stone-200 shadow-xs">
                   <span className="text-[11px] font-bold text-stone-400 uppercase">Volunteers</span>
-                  <p className="text-2xl font-extrabold text-kar-red mt-1">{metrics?.total_volunteers || 0}</p>
+                  <p className="text-2xl font-extrabold text-kar-red mt-1">
+                    <AnimatedCounter value={metrics?.total_volunteers || 0} />
+                  </p>
                   <span className="text-[10px] text-stone-500 font-semibold">Automatic Volunteer Roster</span>
                 </div>
 
                 <div className="bg-white p-5 rounded-3xl border border-stone-200 shadow-xs">
                   <span className="text-[11px] font-bold text-stone-400 uppercase">Participants</span>
-                  <p className="text-2xl font-extrabold text-amber-600 mt-1">{metrics?.total_participants || 0}</p>
+                  <p className="text-2xl font-extrabold text-amber-600 mt-1">
+                    <AnimatedCounter value={metrics?.total_participants || 0} />
+                  </p>
                   <span className="text-[10px] text-stone-500 font-semibold">Fest Competitors</span>
                 </div>
 
@@ -2142,7 +2149,9 @@ export const SuperAdminDashboard = ({ onNavigateHome, isDeveloperMode = false })
                   className="bg-white p-5 rounded-3xl border border-stone-200 shadow-xs cursor-pointer hover:border-amber-400 hover:shadow-md transition-all"
                 >
                   <span className="text-[11px] font-bold text-stone-400 uppercase">Event Passes</span>
-                  <p className="text-2xl font-extrabold text-stone-700 mt-1">{metrics?.total_event_registrations || metrics?.total_participants || 0}</p>
+                  <p className="text-2xl font-extrabold text-stone-700 mt-1">
+                    <AnimatedCounter value={metrics?.total_event_registrations || metrics?.total_participants || 0} />
+                  </p>
                   <span className="text-[10px] text-amber-600 font-bold">View Registrations &rarr;</span>
                 </div>
               </div>
@@ -2206,21 +2215,21 @@ export const SuperAdminDashboard = ({ onNavigateHome, isDeveloperMode = false })
                   <div className="grid grid-cols-3 gap-3 text-center">
                     <div className="p-3 bg-emerald-50 rounded-2xl border border-emerald-100">
                       <span className="block text-xl font-extrabold text-emerald-700">
-                        {metrics?.today_attendance?.present || 0}
+                        <AnimatedCounter value={metrics?.today_attendance?.present || 0} />
                       </span>
                       <span className="text-[10px] font-bold uppercase text-emerald-800">Present</span>
                     </div>
 
                     <div className="p-3 bg-red-50 rounded-2xl border border-red-100">
                       <span className="block text-xl font-extrabold text-kar-red">
-                        {metrics?.today_attendance?.absent || 0}
+                        <AnimatedCounter value={metrics?.today_attendance?.absent || 0} />
                       </span>
                       <span className="text-[10px] font-bold uppercase text-red-800">Absent</span>
                     </div>
 
                     <div className="p-3 bg-stone-50 rounded-2xl border border-stone-200">
                       <span className="block text-xl font-extrabold text-stone-700">
-                        {metrics?.today_attendance?.total_volunteers || 0}
+                        <AnimatedCounter value={metrics?.today_attendance?.total_volunteers || 0} />
                       </span>
                       <span className="text-[10px] font-bold uppercase text-stone-500">Total Volunteers</span>
                     </div>

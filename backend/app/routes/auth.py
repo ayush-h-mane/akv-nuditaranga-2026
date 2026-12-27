@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import func, or_
 
 from ..database import get_db, ensure_schema_migrations
+from ..cache import fast_cache
 from ..models import User, Admin, PasswordResetToken, AuditLog
 from ..auth_deps import (
     verify_password,
@@ -322,6 +323,10 @@ def register_student(
     )
     db.add(log)
     db.commit()
+
+    fast_cache.delete("superadmin_stats")
+    fast_cache.delete_prefix("sa_volunteers:")
+    fast_cache.delete_prefix("sa_attendance:")
 
     # Generate token
     token = create_access_token({"sub": str(new_user.id), "role": new_user.role})

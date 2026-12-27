@@ -2,7 +2,13 @@
   "production_version": "2.3.45",
   "staged_version": "2.3.46",
   "status": "STAGED_DEVELOPMENT",
-  "pending_changes": [],
+  "pending_changes": [
+    "Opened Student & Volunteer Registration from HeroSection and RegisterPage while keeping fest competition registration closed",
+    "Removed all default events (AKV-NT-01..AKV-NT-11) from Event Configuration & Capacity and safely cleaned up unreferenced default event rows",
+    "Added persistent localStorage + backend fast_cache caching with automatic invalidation for volunteer counts, volunteer list, and attendance list",
+    "Added smooth continuous 0-to-real-number AnimatedCounter animations across SuperAdmin overview and attendance metrics",
+    "Added AnthemPlayer floating audio bar and optional external_link support for Major Activities"
+  ],
   "history": [
     {
       "version": "2.3.45",

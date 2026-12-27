@@ -40,28 +40,79 @@ const studentDashboardFetchedAt = new Map();
 const FESTIVAL_SCHEDULE_TTL_MS = 60_000;
 let festivalScheduleFetchedAt = 0;
 
+const PERSISTENT_CACHE_PREFIXES = ["sa_stats", "sa_volunteers", "sa_attendance"];
+const LS_CACHE_NS = "akv_fc_";
+
+function shouldPersistCacheKey(key) {
+  return PERSISTENT_CACHE_PREFIXES.some((p) => key.startsWith(p));
+}
+
 function getFromMemCache(key, maxAgeMs = 60000) {
-  if (!memCache.has(key)) return null;
-  const item = memCache.get(key);
-  if (!item || item._cachedAt === undefined) return null;
-  if (Date.now() - item._cachedAt > maxAgeMs) return null;
-  return item.data;
+  if (memCache.has(key)) {
+    const item = memCache.get(key);
+    if (item && item._cachedAt !== undefined && Date.now() - item._cachedAt <= maxAgeMs) {
+      return item.data;
+    }
+  }
+  if (shouldPersistCacheKey(key) && typeof window !== "undefined" && window.localStorage) {
+    try {
+      const raw = window.localStorage.getItem(LS_CACHE_NS + key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed._cachedAt !== undefined && Date.now() - parsed._cachedAt <= maxAgeMs) {
+          memCache.set(key, parsed);
+          return parsed.data;
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }
+  return null;
 }
 
 function setInMemCache(key, data) {
-  memCache.set(key, { data, _cachedAt: Date.now() });
+  const entry = { data, _cachedAt: Date.now() };
+  memCache.set(key, entry);
+  if (shouldPersistCacheKey(key) && typeof window !== "undefined" && window.localStorage) {
+    try {
+      window.localStorage.setItem(LS_CACHE_NS + key, JSON.stringify(entry));
+    } catch {
+      // ignore quota errors
+    }
+  }
 }
 
 function invalidateMemCache(prefix = "") {
   if (!prefix) {
     memCache.clear();
     attendanceConfigDatesCachedAt = 0;
+    if (typeof window !== "undefined" && window.localStorage) {
+      try {
+        for (let i = window.localStorage.length - 1; i >= 0; i--) {
+          const k = window.localStorage.key(i);
+          if (k && k.startsWith(LS_CACHE_NS)) {
+            window.localStorage.removeItem(k);
+          }
+        }
+      } catch {}
+    }
     return;
   }
   for (const k of memCache.keys()) {
     if (k.startsWith(prefix)) {
       memCache.delete(k);
     }
+  }
+  if (typeof window !== "undefined" && window.localStorage) {
+    try {
+      for (let i = window.localStorage.length - 1; i >= 0; i--) {
+        const k = window.localStorage.key(i);
+        if (k && k.startsWith(LS_CACHE_NS + prefix)) {
+          window.localStorage.removeItem(k);
+        }
+      }
+    } catch {}
   }
 }
 
@@ -1415,7 +1466,7 @@ export const api = {
   // SUPER ADMIN APIs
   // ==========================================
   getCachedSuperAdminStats() {
-    return getFromMemCache("sa_stats", 300000);
+    return getFromMemCache("sa_stats", 3600000);
   },
 
   async getSuperAdminStats(forceFresh = false) {
@@ -1824,7 +1875,7 @@ export const api = {
 
   getCachedVolunteers(params = {}) {
     const cacheKey = `sa_volunteers_${params.department || ""}_${params.search || ""}`;
-    return getFromMemCache(cacheKey, 300000);
+    return getFromMemCache(cacheKey, 3600000);
   },
 
   async listAllVolunteers(params = {}, forceFresh = false) {
@@ -1877,7 +1928,7 @@ export const api = {
 
   getCachedSuperAdminAttendance(params = {}) {
     const cacheKey = `sa_attendance_${params.date || "all"}_${params.department || ""}`;
-    return getFromMemCache(cacheKey, 300000);
+    return getFromMemCache(cacheKey, 3600000);
   },
 
   async getSuperAdminAttendance(params = {}, forceFresh = false) {
@@ -2929,14 +2980,7 @@ export const api = {
           const data = await res.json();
 
           if (Array.isArray(data)) {
-            // Ensure all initial events (including AKV-NT-11 Reel Contest) are present
-            const existingIds = new Set(data.map(e => e.id));
             const merged = [...data];
-            for (const initEv of initialEvents) {
-              if (!existingIds.has(initEv.id)) {
-                merged.push(initEv);
-              }
-            }
 
             if (normalizedCategory === "all") {
               saveLocalEvents(merged);

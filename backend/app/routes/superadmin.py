@@ -763,6 +763,11 @@ def list_all_volunteers(
     Volunteers are automatically queried from student registrations where role == 'VOLUNTEER'.
     No manual list creation is allowed or needed.
     """
+    cache_key = f"sa_volunteers:{department or 'all'}:{search or ''}"
+    cached = fast_cache.get(cache_key)
+    if cached is not None:
+        return cached
+
     query = db.query(User).options(
         defer(User.password_hash)
     ).filter(
@@ -871,6 +876,7 @@ def list_all_volunteers(
             "created_at": v.created_at.isoformat() if v.created_at else None
         })
 
+    fast_cache.set(cache_key, results, ttl_seconds=60)
     return results
 
 @router.put("/volunteers/{user_id}")
@@ -967,6 +973,9 @@ def update_volunteer(
     db.commit()
     db.refresh(user)
 
+    fast_cache.delete("superadmin_stats")
+    fast_cache.delete_prefix("sa_volunteers:")
+    fast_cache.delete_prefix("sa_attendance:")
     fast_cache.delete_prefix("vol_")
     fast_cache.delete_prefix("admin_")
     fast_cache.delete_prefix("att_")
@@ -1010,6 +1019,11 @@ def get_superadmin_attendance(
     current_user: User = Depends(require_superadmin),
     db: Session = Depends(get_db)
 ):
+    cache_key = f"sa_attendance:{date or 'all'}:{department or 'all'}:{search or ''}:{status_filter or 'all'}:{limit}:{offset}"
+    cached = fast_cache.get(cache_key)
+    if cached is not None:
+        return cached
+
     query = db.query(VolunteerAttendance)
 
     if date and date != "all":
@@ -1048,10 +1062,12 @@ def get_superadmin_attendance(
             "last_modified": r.updated_at.strftime("%Y-%m-%d %I:%M %p") if r.updated_at else ""
         })
 
-    return {
+    payload_res = {
         "records": output,
         "available_dates": unique_dates
     }
+    fast_cache.set(cache_key, payload_res, ttl_seconds=45)
+    return payload_res
 
 @router.put("/attendance/{attendance_id}")
 def update_attendance_record(
@@ -1090,6 +1106,10 @@ def update_attendance_record(
     )
     db.add(log)
     db.commit()
+
+    fast_cache.delete("superadmin_stats")
+    fast_cache.delete_prefix("sa_volunteers:")
+    fast_cache.delete_prefix("sa_attendance:")
 
     return {
         "success": True,
