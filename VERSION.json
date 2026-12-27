@@ -1,11 +1,14 @@
 {
-  "production_version": "2.3.49",
-  "staged_version": "2.3.50",
-  "status": "STAGED_DEVELOPMENT",
-  "pending_changes": [
-    "Removed Reel Contest Evaluations (.xlsx) card from SuperAdmin exports and aligned remaining 4 workbooks into a balanced responsive grid (1-col mobile, 2x2 tablet/laptop, 4-col desktop)"
-  ],
+  "production_version": "2.3.50",
+  "staged_version": "2.3.51",
+  "status": "DEPLOYED_TO_PRODUCTION",
+  "pending_changes": [],
   "history": [
+    {
+      "version": "2.3.50",
+      "released_at": "2026-12-27T20:17:23+0000",
+      "description": "AKV Nuditaranga 2026 v2.3.50: Removed Reel Contest Evaluations (.xlsx) card from SuperAdmin exports and aligned remaining 4 workbooks into a balanced responsive grid (1-col mobile, 2x2 tablet/laptop, 4-col desktop)"
+    },
     {
       "version": "2.3.49",
       "released_at": "2026-12-27T20:12:42+0000",
