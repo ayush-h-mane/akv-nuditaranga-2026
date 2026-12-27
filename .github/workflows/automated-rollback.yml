@@ -22,11 +22,16 @@ jobs:
         run: |
           sleep 30
           for i in 1 2 3 4 5; do
-            if curl -sf "$PROD_URL" | grep -q '"status":"healthy"'; then
+            HTTP_CODE=$(curl -s -o /tmp/health.out -w "%{http_code}" "$PROD_URL" || echo "000")
+            if [ "$HTTP_CODE" = "200" ] && grep -q '"status":"healthy"' /tmp/health.out; then
               echo "Production health check passed!"
               exit 0
             fi
-            echo "Attempt $i failed, retrying in 10s..."
+            if [ "$HTTP_CODE" = "429" ] || [ "$HTTP_CODE" = "403" ]; then
+              echo "Vercel security challenge returned HTTP $HTTP_CODE (server is reachable); skipping rollback."
+              exit 0
+            fi
+            echo "Attempt $i failed (HTTP $HTTP_CODE), retrying in 10s..."
             sleep 10
           done
           echo "Production health check failed! Triggering automated rollback..."
@@ -37,5 +42,9 @@ jobs:
         run: |
           git config user.name "akv-rollback-bot"
           git config user.email "akv@acharya.ac.in"
-          git revert --no-edit HEAD
+          if git rev-parse --verify HEAD^2 >/dev/null 2>&1; then
+            git revert -m 1 --no-edit HEAD
+          else
+            git revert --no-edit HEAD
+          fi
           git push origin main

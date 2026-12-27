@@ -255,7 +255,7 @@ export function normalizeAttendanceDates(data) {
 }
 
 // Local fallback storage keys
-const STORAGE_EVENTS_KEY = "akv_events_cache_v8";
+const STORAGE_EVENTS_KEY = "akv_events_cache_v2";
 const STORAGE_REGS_KEY = "akv_registrations_cache_v2";
 const STORAGE_USERS_KEY = "akv_users_cache_v2";
 const STORAGE_ADMINS_KEY = "akv_admins_cache_v2";
@@ -336,124 +336,36 @@ function saveLocalAttendance(att) {
   } catch (e) {}
 }
 
-const STORAGE_DELETED_EVENTS_KEY = "akv_deleted_event_ids_v2";
-
-function getDeletedEventIds() {
-  const ids = readLocalJson(STORAGE_DELETED_EVENTS_KEY, []);
-  const set = new Set(Array.isArray(ids) ? ids.map(id => String(id).toUpperCase()) : []);
-  // Initial system-configured events (e.g. Reel Contest AKV-NT-REEL) can NEVER be marked as deleted
-  for (const init of initialEvents) {
-    if (init && init.id) {
-      set.delete(String(init.id).toUpperCase());
-    }
-  }
-  set.delete("AKV-NT-REEL");
-  set.delete("AKV-NT-11");
-  // Clean up legacy v1 key if present so it cannot pollute client state
-  try {
-    if (localStorage.getItem("akv_deleted_event_ids_v1")) {
-      localStorage.removeItem("akv_deleted_event_ids_v1");
-    }
-  } catch {}
-  return set;
-}
-
-function markEventAsDeleted(id) {
-  if (!id) return;
-  const upperId = String(id).toUpperCase();
-  // Protect initialEvents (Reel Contest) from being marked deleted
-  if (initialEvents.some(init => String(init.id).toUpperCase() === upperId)) {
-    return;
-  }
-  const current = getDeletedEventIds();
-  current.add(upperId);
-  writeLocalJson(STORAGE_DELETED_EVENTS_KEY, Array.from(current));
-}
-
-function unmarkEventAsDeleted(id) {
-  if (!id) return;
-  const current = getDeletedEventIds();
-  current.delete(String(id).toUpperCase());
-  writeLocalJson(STORAGE_DELETED_EVENTS_KEY, Array.from(current));
-}
-
 function getLocalEvents() {
   if (memCache.has("events")) {
-    const memList = memCache.get("events");
-    if (Array.isArray(memList) && memList.length > 0) {
-      return memList;
-    }
+    return memCache.get("events");
   }
-  const duplicateBackendIds = new Set(["AKV-NT-MEHENDI", "AKV-NT-PAINT", "AKV-NT-RANGOLI", "AKV-NT-SKETCH"]);
-  const deletedIds = getDeletedEventIds();
   const data = readLocalJson(STORAGE_EVENTS_KEY, null);
   if (data && Array.isArray(data) && data.length > 0) {
-    const filtered = data.filter(e => {
-      const eid = String(e.id).toUpperCase();
-      if (duplicateBackendIds.has(eid)) return false;
-      if (initialEvents.some(init => String(init.id).toUpperCase() === eid)) return true;
-      return !deletedIds.has(eid);
-    });
-    // Ensure official initialEvents (Reel Contest) are always present
-    for (const init of initialEvents) {
-      if (!filtered.some(e => String(e.id).toUpperCase() === String(init.id).toUpperCase())) {
-        filtered.push(init);
+    const existingIds = new Set(data.map(e => e.id));
+    let merged = [...data];
+    let added = false;
+    for (const initEv of initialEvents) {
+      if (!existingIds.has(initEv.id)) {
+        merged.push(initEv);
+        added = true;
       }
     }
-    for (const ev of filtered) {
-      ev.is_active = false;
-      if (String(ev.id).toUpperCase() === "AKV-NT-REEL" || (ev.title_en || "").toLowerCase().includes("reel")) {
-        ev.category = "social_media";
-        ev.category_kn = "ಸೋಷಿಯಲ್ ಮೀಡಿಯಾ";
-      } else if (String(ev.id).toUpperCase() === "AKV-NT-10" || String(ev.id).toUpperCase() === "AKV-NT-12") {
-        ev.category = "fine_arts";
-        ev.category_kn = "ಲಲಿತಕಲೆ";
-      }
+    if (added) {
+      writeLocalJson(STORAGE_EVENTS_KEY, merged);
     }
-    memCache.set("events", filtered);
-    return filtered;
+    memCache.set("events", merged);
+    return merged;
   }
-  const filteredInitials = initialEvents.filter(e => {
-    const eid = String(e.id).toUpperCase();
-    return !duplicateBackendIds.has(eid) && !deletedIds.has(eid);
-  });
-  const fallback = filteredInitials.length > 0 ? filteredInitials : [...initialEvents];
-  for (const ev of fallback) {
-    ev.is_active = false;
-  }
-  memCache.set("events", [...fallback]);
-  writeLocalJson(STORAGE_EVENTS_KEY, fallback);
-  return [...fallback];
+  memCache.set("events", [...initialEvents]);
+  writeLocalJson(STORAGE_EVENTS_KEY, initialEvents);
+  return [...initialEvents];
 }
 
 function saveLocalEvents(events) {
   if (!events || !Array.isArray(events)) return;
-  const duplicateBackendIds = new Set(["AKV-NT-MEHENDI", "AKV-NT-PAINT", "AKV-NT-RANGOLI", "AKV-NT-SKETCH"]);
-  const deletedIds = getDeletedEventIds();
-  const filtered = events.filter(e => {
-    const eid = String(e.id).toUpperCase();
-    if (duplicateBackendIds.has(eid)) return false;
-    if (initialEvents.some(init => String(init.id).toUpperCase() === eid)) return true;
-    return !deletedIds.has(eid);
-  });
-  // Ensure official initialEvents (Reel Contest) are always preserved
-  for (const init of initialEvents) {
-    if (!filtered.some(e => String(e.id).toUpperCase() === String(init.id).toUpperCase())) {
-      filtered.push(init);
-    }
-  }
-  for (const ev of filtered) {
-    ev.is_active = false;
-    if (String(ev.id).toUpperCase() === "AKV-NT-REEL" || (ev.title_en || "").toLowerCase().includes("reel")) {
-      ev.category = "social_media";
-      ev.category_kn = "ಸೋಷಿಯಲ್ ಮೀಡಿಯಾ";
-    } else if (String(ev.id).toUpperCase() === "AKV-NT-10" || String(ev.id).toUpperCase() === "AKV-NT-12") {
-      ev.category = "fine_arts";
-      ev.category_kn = "ಲಲಿತಕಲೆ";
-    }
-  }
-  memCache.set("events", filtered);
-  writeLocalJson(STORAGE_EVENTS_KEY, filtered);
+  memCache.set("events", events);
+  writeLocalJson(STORAGE_EVENTS_KEY, events);
 }
 
 function getLocalRegistrations() {
@@ -554,7 +466,68 @@ export const api = {
   // AUTHENTICATION APIs
   // ==========================================
   async studentRegister(payload) {
-    throw new Error("Registrations Closed: All Volunteer, Participant, and Student registrations for AKV Nuditaranga 2026 are officially closed.");
+    if (!isAcharyaEmail(payload.email)) {
+      throw new Error(ACHARYA_EMAIL_ERROR);
+    }
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/register/student`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await readApiResponse(res);
+      if (!res.ok) {
+        if (res.status === 502 || res.status === 504 || res.status === 503) {
+          throw new Error(`Server is temporarily unavailable (HTTP ${res.status}). Please make sure the backend server is running.`);
+        }
+        throw new Error(data.detail || `Student registration failed (${res.status})`);
+      }
+      return data;
+    } catch (err) {
+      if (isNetworkError(err)) {
+        console.warn("[AKV Offline Fallback] Using local storage for student registration:", err.message);
+        const users = getLocalUsers();
+        const existingAuid = users.find(u => u.auid.toUpperCase() === payload.auid.trim().toUpperCase());
+        if (existingAuid) {
+          throw new Error("A student with this AUID is already registered.");
+        }
+        const existingEmail = users.find(u => u.email.toLowerCase() === payload.email.trim().toLowerCase());
+        if (existingEmail) {
+          throw new Error("This college email is already registered.");
+        }
+
+        const nextNum = users.length + 1;
+        const regId = `AKVNT${String(nextNum).padStart(4, "0")}`;
+        const newUser = {
+          id: Date.now(),
+          name: payload.full_name.trim(),
+          auid: payload.auid.trim().toUpperCase(),
+          email: payload.email.trim().toLowerCase(),
+          phone: payload.phone.trim(),
+          institute: payload.institute || "Acharya Institute of Technology",
+          department: payload.department.trim(),
+          semester: Number(payload.semester) || 1,
+          section: payload.section?.trim().toUpperCase() || "A",
+          gender: payload.gender || "Female",
+          role: payload.role?.toUpperCase() || "PARTICIPANT",
+          registration_id: regId,
+          account_status: "ACTIVE",
+          password: payload.password
+        };
+
+        users.push(newUser);
+        saveLocalUsers(users);
+
+        const token = `offline-token-${Date.now()}`;
+        return {
+          success: true,
+          message: "Registration Successful",
+          token: token,
+          user: newUser
+        };
+      }
+      throw err;
+    }
   },
 
   async studentLogin(auid, password) {
@@ -672,7 +645,63 @@ export const api = {
   },
 
   async adminRegister(payload) {
-    throw new Error("Registrations Closed: All Coordinator and Working Committee registrations for AKV Nuditaranga 2026 are officially closed.");
+    if (!isAcharyaEmail(payload.email)) {
+      throw new Error(ACHARYA_EMAIL_ERROR);
+    }
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/register/admin`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      let data;
+      try {
+        data = await res.json();
+      } catch (jsonErr) {
+        if (!res.ok) {
+          throw new Error(`Server returned HTTP ${res.status}: Admin registration could not be completed on server.`);
+        }
+        data = {};
+      }
+      if (!res.ok) {
+        throw new Error(data.detail || "Admin registration failed");
+      }
+      return data;
+    } catch (err) {
+      if (typeof window !== "undefined" && !window.navigator.onLine) {
+        console.warn("[AKV Offline Fallback] Using local storage for admin registration:", err.message);
+        const admins = getLocalAdmins();
+        const cleanAuid = payload.auid ? payload.auid.trim().toUpperCase() : null;
+        const cleanUname = (payload.username || cleanAuid || "").trim().toLowerCase();
+        const newAdmin = {
+          id: Date.now(),
+          user_id: Date.now(),
+          username: cleanUname,
+          auid: cleanAuid,
+          full_name: payload.full_name,
+          email: payload.email,
+          phone: payload.phone,
+          department: payload.department,
+          designation: payload.admin_type === "FACULTY_COORDINATOR" ? "Faculty Coordinator" : "Working Committee",
+          admin_type: payload.admin_type || "WORKING_COMMITTEE",
+          faculty_id: payload.faculty_id || null,
+          approval_status: "PENDING_APPROVAL",
+          account_status: "ACTIVE",
+          password: payload.password,
+          created_at: new Date().toISOString()
+        };
+        admins.push(newAdmin);
+        saveLocalAdmins(admins);
+        return {
+          success: true,
+          message: "Offline Mode: Your admin account is saved locally and will await Super Admin approval.",
+          status: "PENDING_APPROVAL",
+          username: cleanUname,
+          auid: cleanAuid
+        };
+      }
+      throw err;
+    }
   },
 
   async adminLogin(username, password) {
@@ -1207,7 +1236,49 @@ export const api = {
   },
 
   async studentRegisterEvent(payload) {
-    throw new Error("Registrations Closed: All event and competition registrations for AKV Nuditaranga 2026 are officially closed.");
+    try {
+      const res = await fetch(`${API_BASE_URL}/student/register-event`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthHeaders()
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Event registration failed");
+
+      invalidateCurrentStudentDashboardFreshness();
+      invalidateStudentDashboardCache();
+      invalidateMemCache("my_regs_");
+      invalidateMemCache("events_api_");
+      return data;
+    } catch (err) {
+      if (isNetworkError(err)) {
+        const rawUser = localStorage.getItem("akv_user");
+        const currentUser = rawUser ? JSON.parse(rawUser) : {};
+        const nextNum = getLocalRegistrations().length + 1;
+        const regRecord = {
+          registration_id: `AKVNT${String(nextNum).padStart(4, "0")}`,
+          event_id: payload.event_id,
+          name: currentUser.name,
+          auid: currentUser.auid,
+          email: currentUser.email,
+          phone: currentUser.phone,
+          created_at: new Date().toISOString()
+        };
+        saveLocalRegistration(regRecord);
+        invalidateCurrentStudentDashboardFreshness();
+        invalidateStudentDashboardCache();
+        invalidateMemCache("events_api_");
+        return {
+          success: true,
+          registration_id: regRecord.registration_id,
+          message: "Registered successfully"
+        };
+      }
+      throw err;
+    }
   },
 
   async changeStudentPassword(currentPassword, newPassword, confirmPassword) {
@@ -2912,10 +2983,10 @@ export const api = {
             const merged = [...data];
 
             if (normalizedCategory === "all") {
-              saveLocalEvents(filtered);
+              saveLocalEvents(merged);
             }
 
-            let result = [...filtered];
+            let result = [...merged];
 
             if (activeOnly) {
               result = result.filter(e => e.is_active !== false);
@@ -2928,6 +2999,7 @@ export const api = {
             setInMemCache(responseCacheKey, result);
             return result;
           }
+        }
       } catch (err) {
         console.warn(
           "Backend unavailable, using client dataset for events:",
@@ -2949,13 +3021,13 @@ export const api = {
 
   async getEvent(id) {
     try {
-      const res = await fetch(`${API_BASE_URL}/events/${encodeURIComponent(id)}`);
+      const res = await fetch(`${API_BASE_URL}/events/${id}`);
       if (res.ok) return await res.json();
     } catch (err) {
       console.warn("Backend unavailable, using client dataset for event:", err.message);
     }
     const list = getLocalEvents();
-    const ev = list.find(e => String(e.id).toUpperCase() === String(id).toUpperCase());
+    const ev = list.find(e => e.id === id);
     if (!ev) throw new Error("Event not found");
     return ev;
   },
@@ -2985,7 +3057,6 @@ export const api = {
     }
     const list = getLocalEvents();
     const newId = (createdEvent && createdEvent.id) || eventData.id || `AKV-NT-${String(list.length + 1).padStart(2, "0")}`;
-    unmarkEventAsDeleted(newId);
     const newEvent = createdEvent || {
       ...eventData,
       id: newId,
@@ -2996,7 +3067,6 @@ export const api = {
     saveLocalEvents(list);
     invalidateMemCache("events_api_");
     invalidateMemCache("events_");
-    memCache.delete("events");
     inflightRequests.delete("events_all");
     for (const k of inflightRequests.keys()) {
       if (k.startsWith("events_")) inflightRequests.delete(k);
@@ -3007,7 +3077,7 @@ export const api = {
   async updateEvent(id, eventData) {
     let updatedEvent = null;
     try {
-      const res = await fetch(`${API_BASE_URL}/events/${encodeURIComponent(id)}`, {
+      const res = await fetch(`${API_BASE_URL}/events/${id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -3028,7 +3098,7 @@ export const api = {
       }
     }
     const list = getLocalEvents();
-    const idx = list.findIndex(e => String(e.id).toUpperCase() === String(id).toUpperCase());
+    const idx = list.findIndex(e => e.id === id);
     const finalEvent = updatedEvent ? { ...(idx !== -1 ? list[idx] : {}), ...updatedEvent } : { ...(idx !== -1 ? list[idx] : {}), ...eventData, id };
     if (idx !== -1) {
       list[idx] = finalEvent;
@@ -3038,7 +3108,6 @@ export const api = {
     saveLocalEvents(list);
     invalidateMemCache("events_api_");
     invalidateMemCache("events_");
-    memCache.delete("events");
     inflightRequests.delete("events_all");
     for (const k of inflightRequests.keys()) {
       if (k.startsWith("events_")) inflightRequests.delete(k);
@@ -3047,16 +3116,8 @@ export const api = {
   },
 
   async deleteEvent(id) {
-    if (!id) return { success: false };
-    const upperId = String(id).toUpperCase();
-
-    // Prevent deletion of core base event (Reel Contest)
-    if (initialEvents.some(init => String(init.id).toUpperCase() === upperId)) {
-      throw new Error("The Reel Contest is the festival's official base event configured by the system. It cannot be deleted. If you need to suspend it, edit the event and toggle 'Active' to Off.");
-    }
-
     try {
-      const res = await fetch(`${API_BASE_URL}/events/${encodeURIComponent(id)}`, {
+      const res = await fetch(`${API_BASE_URL}/events/${id}`, {
         method: "DELETE",
         headers: { ...getAuthHeaders() }
       });
@@ -3064,8 +3125,6 @@ export const api = {
         const errJson = await res.json().catch(() => ({}));
         throw new Error(errJson.detail || `Failed to delete event (HTTP ${res.status})`);
       }
-      // Only mark as deleted locally if deletion succeeded
-      markEventAsDeleted(upperId);
     } catch (err) {
       console.warn("Backend delete error:", err.message);
       if (err.message && !err.message.includes("Failed to fetch") && !err.message.includes("NetworkError")) {
@@ -3073,11 +3132,10 @@ export const api = {
       }
     }
     let list = getLocalEvents();
-    list = list.filter(e => String(e.id).toUpperCase() !== upperId);
+    list = list.filter(e => e.id !== id);
     saveLocalEvents(list);
     invalidateMemCache("events_api_");
     invalidateMemCache("events_");
-    memCache.delete("events");
     inflightRequests.delete("events_all");
     for (const k of inflightRequests.keys()) {
       if (k.startsWith("events_")) inflightRequests.delete(k);
@@ -3086,7 +3144,50 @@ export const api = {
   },
 
   async createRegistration(registrationData) {
-    throw new Error("Registrations Closed: All event and competition registrations for AKV Nuditaranga 2026 are officially closed.");
+    try {
+      const res = await fetch(`${API_BASE_URL}/registrations`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(registrationData)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        saveLocalRegistration(data);
+        invalidateMemCache("registrations_");
+        invalidateMemCache("sa_stats");
+        return data;
+      }
+      const errData = await res.json().catch(() => ({}));
+      if (res.status === 404 || (errData.detail && errData.detail.toLowerCase().includes("not exist"))) {
+        console.warn("Event not found on backend; saving registration to client storage:", errData.detail);
+        const nextNum = getLocalRegistrations().length + 1;
+        const fallbackReg = {
+          ...registrationData,
+          registration_id: `AKVNT${String(nextNum).padStart(4, "0")}`,
+          status: "Registered",
+          created_at: new Date().toISOString()
+        };
+        saveLocalRegistration(fallbackReg);
+        invalidateMemCache("registrations_");
+        return fallbackReg;
+      }
+      throw new Error(errData.detail || "Registration failed");
+    } catch (err) {
+      if (isNetworkError(err) || err.message?.includes("not exist") || err.message?.includes("failed to fetch")) {
+        console.warn("Backend unavailable, saving registration to local storage:", err.message);
+        const nextNum = getLocalRegistrations().length + 1;
+        const fallbackReg = {
+          ...registrationData,
+          registration_id: `AKVNT${String(nextNum).padStart(4, "0")}`,
+          status: "Registered",
+          created_at: new Date().toISOString()
+        };
+        saveLocalRegistration(fallbackReg);
+        invalidateMemCache("registrations_");
+        return fallbackReg;
+      }
+      throw err;
+    }
   },
 
   async register(registrationData) {
@@ -4302,72 +4403,6 @@ export const api = {
     const data = await readApiResponse(res);
     if (!res.ok) throw new Error(data.detail || "Failed to fetch sync payload preview");
     return data;
-  },
-
-  // ==========================================
-  // REEL CONTEST & EVALUATION APIS
-  // ==========================================
-  async getReelContestSubmission(registrationId, viewerAuid = "") {
-    const params = new URLSearchParams();
-    if (viewerAuid) params.set("viewer_auid", viewerAuid);
-    const qs = params.toString() ? `?${params.toString()}` : "";
-    const res = await fetch(`${API_BASE_URL}/reel-contest/submissions/${encodeURIComponent(registrationId)}${qs}`, {
-      headers: { ...getAuthHeaders() }
-    });
-    const data = await readApiResponse(res);
-    if (!res.ok) throw new Error(data.detail || "Failed to load reel submission");
-    return data;
-  },
-
-  async updateReelContestLinks(registrationId, payload) {
-    const res = await fetch(`${API_BASE_URL}/reel-contest/submissions/${encodeURIComponent(registrationId)}/reels`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...getAuthHeaders() },
-      body: JSON.stringify(payload)
-    });
-    const data = await readApiResponse(res);
-    if (!res.ok) throw new Error(data.detail || "Failed to update reel links");
-    return data;
-  },
-
-  async submitReelRating(payload) {
-    const res = await fetch(`${API_BASE_URL}/reel-contest/rate`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...getAuthHeaders() },
-      body: JSON.stringify(payload)
-    });
-    const data = await readApiResponse(res);
-    if (!res.ok) throw new Error(data.detail || "Failed to submit rating");
-    return data;
-  },
-
-  async getAllReelContestSubmissions() {
-    const res = await fetch(`${API_BASE_URL}/reel-contest/all-submissions`, {
-      headers: { ...getAuthHeaders() }
-    });
-    const data = await readApiResponse(res);
-    if (!res.ok) throw new Error(data.detail || "Failed to load reel contest submissions");
-    return data;
-  },
-
-  async downloadReelContestXlsx() {
-    const res = await fetch(`${API_BASE_URL}/reel-contest/export-xlsx`, {
-      headers: { ...getAuthHeaders() }
-    });
-    if (!res.ok) {
-      const err = await readApiResponse(res);
-      throw new Error(err.detail || "Failed to export Reel Contest Excel sheet");
-    }
-    const blob = await res.blob();
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `AKV_Nuditaranga_Reel_Contest_Evaluation_${new Date().toISOString().slice(0, 10)}.xlsx`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.URL.revokeObjectURL(url);
-    return true;
   },
 
   invalidateMemCache(prefix = "") {
