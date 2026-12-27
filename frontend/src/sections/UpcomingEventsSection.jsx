@@ -48,6 +48,16 @@ const FALLBACK_UPCOMING = [
     external_link: "",
     is_updated: false,
   },
+  {
+    id: "fallback-nuditaranga-2027",
+    title: "Nuditaranga - 2027",
+    title_kn: "ನುಡಿತರಂಗ - ೨೦೨೭",
+    description: "Loading very fast with a huge heritage.....",
+    info: "",
+    event_date: "",
+    external_link: "",
+    is_updated: true,
+  },
 ];
 
 export const UpcomingEventsSection = () => {
@@ -191,7 +201,7 @@ export const UpcomingEventsSection = () => {
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {Array.from({ length: 3 }).map((_, idx) => (
               <div
                 key={idx}
@@ -204,7 +214,7 @@ export const UpcomingEventsSection = () => {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {events.map((ev) => {
               const hasDetails = Boolean(
                 ev.is_updated ||

@@ -100,7 +100,7 @@ export const Footer = ({ setCurrentView }) => {
                     {lang === "kn" ? siteConfig.name.kn : siteConfig.name.en}
                   </h3>
                   <p className="text-xs text-amber-400 font-medium">
-                    {lang === "kn" ? "ನುಡಿತರಂಗ ೨೦೨೬ • ಕರುನಾಡ ವೈಭವ" : "Nuditaranga 2026 • Karunada Vaibhava"}
+                    {lang === "kn" ? "ನುಡಿತರಂಗ • ಕರುನಾಡ ವೈಭವ" : "Nuditaranga • Karunada Vaibhava"}
                   </p>
                 </div>
               </div>

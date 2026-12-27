@@ -31,10 +31,11 @@ export const ActivitiesSection = () => {
 
   const getActivityTitle = (act) => {
     if (!act) return "";
-    if (lang === "kn") {
-      return act.title_kn || act.titleKn || act.title_en || act.titleEn || act.title || "";
-    }
-    return act.title_en || act.titleEn || act.title || act.title_kn || act.titleKn || "";
+    const raw =
+      lang === "kn"
+        ? act.title_kn || act.titleKn || act.title_en || act.titleEn || act.title || ""
+        : act.title_en || act.titleEn || act.title || act.title_kn || act.titleKn || "";
+    return raw.replace(/Nuditaranga 2026 Grand launch/gi, "Nuditaranga 2025 Grand launch");
   };
 
   const getActivityDesc = (act) => {
