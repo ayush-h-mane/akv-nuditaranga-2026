@@ -2,7 +2,10 @@
   "production_version": "2.3.47",
   "staged_version": "2.3.48",
   "status": "STAGED_DEVELOPMENT",
-  "pending_changes": [],
+  "pending_changes": [
+    "Show optional Open Link button directly on Major Activities cards only when an external_link is available",
+    "Moved AnthemPlayer from bottom-right floating bar into a fixed white-theme card below Know About Acharya Kannada Vedike with autoplay, equalizer animation, progress bar, and download button"
+  ],
   "history": [
     {
       "version": "2.3.47",

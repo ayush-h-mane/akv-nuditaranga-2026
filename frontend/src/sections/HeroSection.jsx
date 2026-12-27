@@ -3,6 +3,7 @@ import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
 import { siteConfig } from "../config/siteConfig";
 import { CountdownTimer } from "../components/CountdownTimer";
+import { AnthemPlayer } from "../components/AnthemPlayer";
 import { 
   Sparkles, 
   ArrowRight, 
@@ -143,6 +144,11 @@ export const HeroSection = ({ onExploreNuditaranga, onKnowAbout, onOpenAuthTab, 
             <BookOpen className="w-5 h-5 text-kar-red" />
             <span>{t("hero.ctaAbout")}</span>
           </button>
+        </div>
+
+        {/* Fixed Space for Official AKV Anthem Player */}
+        <div className="mb-8 sm:mb-10">
+          <AnthemPlayer />
         </div>
 
         {/* Live Countdown Timer Card for Nuditaranga-2027 */}

@@ -100,14 +100,28 @@ export const ActivitiesSection = () => {
                       <p className="text-[11px] text-stone-500 font-kannada line-clamp-2 leading-snug">
                         {desc}
                       </p>
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); setSelectedActivity(act); }}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-kar-red mt-1"
-                      >
-                        <span>{t("activities.viewDetails") || (lang === "kn" ? "ವಿವರ ವೀಕ್ಷಿಸಿ" : "View Details")}</span>
-                        <ArrowUpRight className="w-3 h-3" />
-                      </button>
+                      <div className="flex items-center gap-3 mt-1 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); setSelectedActivity(act); }}
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-kar-red"
+                        >
+                          <span>{t("activities.viewDetails") || (lang === "kn" ? "ವಿವರ ವೀಕ್ಷಿಸಿ" : "View Details")}</span>
+                          <ArrowUpRight className="w-3 h-3" />
+                        </button>
+                        {act.external_link && String(act.external_link).trim() && (
+                          <a
+                            href={act.external_link.trim()}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1 text-[10px] font-extrabold text-amber-800 bg-amber-100/80 hover:bg-amber-200/80 px-2 py-0.5 rounded-full border border-amber-300/70"
+                          >
+                            <span>{lang === "kn" ? "ಲಿಂಕ್ ತೆರೆಯಿರಿ" : "Open Link"}</span>
+                            <ArrowUpRight className="w-2.5 h-2.5" />
+                          </a>
+                        )}
+                      </div>
                     </div>
                   </div>
                 );
@@ -155,12 +169,26 @@ export const ActivitiesSection = () => {
                         </p>
                       </div>
 
-                      <div className="pt-4 mt-4 border-t border-stone-100 flex items-center justify-between text-xs font-bold text-amber-800">
-                        <span className="font-kannada">{lang === "kn" ? "ಆಚಾರ್ಯ ಕನ್ನಡ ವೇದಿಕೆ" : "Acharya Kannada Vedike"}</span>
-                        <span className="flex items-center gap-1 text-kar-red group-hover:translate-x-1 transition-transform">
-                          <span>{t("activities.viewDetails") || (lang === "kn" ? "ವಿವರ ವೀಕ್ಷಿಸಿ" : "View Details")}</span>
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        </span>
+                      <div className="pt-4 mt-4 border-t border-stone-100 flex items-center justify-between gap-2 text-xs font-bold text-amber-800">
+                        <span className="font-kannada truncate">{lang === "kn" ? "ಆಚಾರ್ಯ ಕನ್ನಡ ವೇದಿಕೆ" : "Acharya Kannada Vedike"}</span>
+                        <div className="flex items-center gap-2.5 shrink-0">
+                          {act.external_link && String(act.external_link).trim() && (
+                            <a
+                              href={act.external_link.trim()}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300/80 transition-colors"
+                            >
+                              <span>{lang === "kn" ? "ಲಿಂಕ್ ತೆರೆಯಿರಿ" : "Open Link"}</span>
+                              <ArrowUpRight className="w-3 h-3" />
+                            </a>
+                          )}
+                          <span className="flex items-center gap-1 text-kar-red group-hover:translate-x-1 transition-transform">
+                            <span>{t("activities.viewDetails") || (lang === "kn" ? "ವಿವರ ವೀಕ್ಷಿಸಿ" : "View Details")}</span>
+                            <ArrowUpRight className="w-3.5 h-3.5" />
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </div>
