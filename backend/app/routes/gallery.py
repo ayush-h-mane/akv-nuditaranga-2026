@@ -155,6 +155,15 @@ def get_local_gallery_media(filename: str):
     )
 
 
+@router.get("/likes")
+def get_live_gallery_likes(response: Response, db: Session = Depends(get_db)):
+    """Lightweight uncached endpoint returning live like counts for all gallery images."""
+    _ensure_gallery_columns(db)
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+    rows = db.query(GalleryItem.id, GalleryItem.likes_count).all()
+    return {"likes": {str(row[0]): int(row[1] or 0) for row in rows}}
+
+
 @router.get("/{item_id}", response_model=GalleryItemOut)
 def get_gallery_item(item_id: int, response: Response, db: Session = Depends(get_db)):
     response.headers["Cache-Control"] = "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
@@ -204,8 +213,8 @@ async def upload_community_gallery_image(
     except (UnidentifiedImageError, Exception) as exc:
         raise HTTPException(status_code=400, detail="Invalid or corrupted image file.") from exc
 
-    # Convert to optimized WebP
-    webp_bytes, mime_type, _ = optimize_image_bytes(raw_bytes, max_dimension=1600, quality=82)
+    # Convert to optimized WebP (1280px, quality 75 for fast gallery loading)
+    webp_bytes, mime_type, _ = optimize_image_bytes(raw_bytes, max_dimension=1280, quality=75)
     filename = f"gallery_{uuid4().hex[:16]}.webp"
 
     if is_supabase_storage_configured():

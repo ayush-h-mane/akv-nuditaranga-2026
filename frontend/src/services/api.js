@@ -3559,6 +3559,15 @@ export const api = {
     return data;
   },
 
+  async getGalleryLikes() {
+    const res = await fetch(`${API_BASE_URL}/gallery/likes?_t=${Date.now()}`, {
+      cache: "no-store",
+      credentials: "include",
+    });
+    if (!res.ok) return null;
+    return res.json();
+  },
+
   async likeGalleryItem(id) {
     const res = await fetch(`${API_BASE_URL}/gallery/${id}/like`, {
       method: "POST",
