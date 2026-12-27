@@ -11,54 +11,103 @@ export const AnthemPlayer = () => {
   const [isMuted, setIsMuted] = useState(false);
   const [isAvailable, setIsAvailable] = useState(true);
   const [userPaused, setUserPaused] = useState(false);
+  const [userMuted, setUserMuted] = useState(false);
+  const [autoMutedByBrowser, setAutoMutedByBrowser] = useState(false);
   const [progress, setProgress] = useState(0);
 
-  useEffect(() => {
+  const attemptImmediatePlay = async () => {
     const audio = audioRef.current;
-    if (!audio) return undefined;
+    if (!audio || userPaused) return;
 
-    audio.volume = 0.22; // Soft background sound
     audio.loop = true;
+    audio.volume = 0.22;
 
-    const tryPlay = () => {
-      if (userPaused || !audio.paused) return;
-      audio
-        .play()
-        .then(() => setIsPlaying(true))
-        .catch(() => {
+    if (!userMuted && !autoMutedByBrowser) {
+      audio.muted = false;
+      try {
+        await audio.play();
+        setIsPlaying(true);
+        setIsMuted(false);
+        setAutoMutedByBrowser(false);
+        return;
+      } catch {
+        // Browser blocked unmuted autoplay before first interaction:
+        // start muted immediately so playback begins on load, then unmute on first gesture.
+        audio.muted = true;
+        setIsMuted(true);
+        setAutoMutedByBrowser(true);
+        try {
+          await audio.play();
+          setIsPlaying(true);
+        } catch {
           setIsPlaying(false);
-        });
-    };
+        }
+        return;
+      }
+    }
 
-    tryPlay();
+    if (audio.paused) {
+      try {
+        await audio.play();
+        setIsPlaying(true);
+      } catch {
+        setIsPlaying(false);
+      }
+    }
+  };
+
+  useEffect(() => {
+    attemptImmediatePlay();
 
     const onFirstGesture = () => {
-      if (!userPaused && audio.paused) {
-        tryPlay();
+      const audio = audioRef.current;
+      if (!audio || userPaused) return;
+
+      if (!userMuted) {
+        audio.muted = false;
+        audio.volume = 0.22;
+        setIsMuted(false);
+        setAutoMutedByBrowser(false);
       }
-      if (!audio.paused) {
+
+      if (audio.paused) {
+        audio
+          .play()
+          .then(() => setIsPlaying(true))
+          .catch(() => {});
+      }
+
+      if (!audio.paused && (!audio.muted || userMuted)) {
         window.removeEventListener("pointerdown", onFirstGesture);
         window.removeEventListener("keydown", onFirstGesture);
         window.removeEventListener("touchstart", onFirstGesture);
+        window.removeEventListener("click", onFirstGesture);
       }
     };
 
     window.addEventListener("pointerdown", onFirstGesture, { passive: true });
     window.addEventListener("keydown", onFirstGesture, { passive: true });
     window.addEventListener("touchstart", onFirstGesture, { passive: true });
+    window.addEventListener("click", onFirstGesture, { passive: true });
 
     return () => {
       window.removeEventListener("pointerdown", onFirstGesture);
       window.removeEventListener("keydown", onFirstGesture);
       window.removeEventListener("touchstart", onFirstGesture);
+      window.removeEventListener("click", onFirstGesture);
     };
-  }, [userPaused]);
+  }, [userPaused, userMuted]);
 
   const togglePlay = () => {
     const audio = audioRef.current;
     if (!audio) return;
     if (audio.paused) {
       setUserPaused(false);
+      setAutoMutedByBrowser(false);
+      if (!userMuted) {
+        audio.muted = false;
+        setIsMuted(false);
+      }
       audio.volume = 0.22;
       audio
         .play()
@@ -74,8 +123,15 @@ export const AnthemPlayer = () => {
   const toggleMute = () => {
     const audio = audioRef.current;
     if (!audio) return;
-    audio.muted = !audio.muted;
-    setIsMuted(audio.muted);
+    const nextMuted = !audio.muted;
+    audio.muted = nextMuted;
+    setUserMuted(nextMuted);
+    setAutoMutedByBrowser(false);
+    setIsMuted(nextMuted);
+    if (!nextMuted && audio.paused && !userPaused) {
+      audio.volume = 0.22;
+      audio.play().then(() => setIsPlaying(true)).catch(() => {});
+    }
   };
 
   const handleTimeUpdate = () => {
@@ -96,13 +152,9 @@ export const AnthemPlayer = () => {
         autoPlay
         loop
         preload="auto"
-        onCanPlay={() => {
-          const audio = audioRef.current;
-          if (audio && audio.paused && !userPaused) {
-            audio.volume = 0.22;
-            audio.play().then(() => setIsPlaying(true)).catch(() => {});
-          }
-        }}
+        playsInline
+        onLoadedData={attemptImmediatePlay}
+        onCanPlay={attemptImmediatePlay}
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
         onTimeUpdate={handleTimeUpdate}
@@ -118,7 +170,7 @@ export const AnthemPlayer = () => {
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
-              onClick={togglePlay}
+              onClick={autoMutedByBrowser ? toggleMute : togglePlay}
               className="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-kar-red to-red-700 text-white flex items-center justify-center shrink-0 shadow-md hover:scale-105 active:scale-95 transition-transform cursor-pointer"
               aria-label={isPlaying ? "Pause anthem" : "Play anthem"}
             >
@@ -145,7 +197,11 @@ export const AnthemPlayer = () => {
                 }`}>
                   <span className={`w-1.5 h-1.5 rounded-full ${isPlaying && !isMuted ? "bg-emerald-500 animate-pulse" : "bg-amber-500"}`} />
                   {isPlaying
-                    ? (isMuted ? (lang === "kn" ? "ಮ್ಯೂಟ್" : "Muted") : (lang === "kn" ? "ಪ್ಲೇ ಆಗುತ್ತಿದೆ" : "Playing softly"))
+                    ? autoMutedByBrowser
+                      ? (lang === "kn" ? "ಶಬ್ದಕ್ಕಾಗಿ ಎಲ್ಲಿಯಾದರೂ ಒತ್ತಿ" : "Tap anywhere for sound")
+                      : isMuted
+                        ? (lang === "kn" ? "ಮ್ಯೂಟ್" : "Muted")
+                        : (lang === "kn" ? "ಪ್ಲೇ ಆಗುತ್ತಿದೆ" : "Playing softly")
                     : (lang === "kn" ? "ಕೇಳಲು ಪ್ಲೇ ಒತ್ತಿ" : "Tap play to listen")}
                 </span>
               </div>

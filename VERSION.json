@@ -1,9 +1,14 @@
 {
-  "production_version": "2.3.48",
-  "staged_version": "2.3.49",
+  "production_version": "2.3.49",
+  "staged_version": "2.3.50",
   "status": "DEPLOYED_TO_PRODUCTION",
   "pending_changes": [],
   "history": [
+    {
+      "version": "2.3.49",
+      "released_at": "2026-12-27T20:12:42+0000",
+      "description": "AKV Nuditaranga 2026 v2.3.49: Upgraded AnthemPlayer for immediate autoplay on site open with muted-autoplay fallback and automatic unmute on first user interaction"
+    },
     {
       "version": "2.3.48",
       "released_at": "2026-12-27T20:08:42+0000",
