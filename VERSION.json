@@ -1,12 +1,14 @@
 {
-  "production_version": "2.3.44",
-  "staged_version": "2.3.45",
-  "status": "STAGED_DEVELOPMENT",
-  "pending_changes": [
-    "Live Gallery Like Counts: Added uncached /api/gallery/likes endpoint and 5-second visibility-aware polling in GallerySection and CommunityGalleryPage",
-    "Faster Community Gallery Loading: Added instant cache hydration, eager/high-priority loading for top cards, next-slide preloading, and 1280px/75 WebP compression"
-  ],
+  "production_version": "2.3.45",
+  "staged_version": "2.3.46",
+  "status": "DEPLOYED_TO_PRODUCTION",
+  "pending_changes": [],
   "history": [
+    {
+      "version": "2.3.45",
+      "released_at": "2026-12-27T16:46:53+0000",
+      "description": "AKV Nuditaranga 2026 v2.3.45: Live Gallery Like Counts: Added uncached /api/gallery/likes endpoint and 5-second visibility-aware polling in GallerySection and CommunityGalleryPage; Faster Community Gallery Loading: Added instant cache hydration, eager/high-priority loading for top cards, next-slide preloading, and 1280px/75 WebP compression"
+    },
     {
       "version": "2.3.44",
       "released_at": "2026-12-27T14:50:19+0000",
