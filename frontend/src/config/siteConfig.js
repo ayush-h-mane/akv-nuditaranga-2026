@@ -23,8 +23,8 @@ export const siteConfig = {
     draftPoster: "/images/rajyotsava-draft-poster.jpg"
   },
   festival: {
-    name: "Nuditaranga 2026",
-    nameKn: "ನುಡಿತರಂಗ ೨೦೨೬",
+    name: "Nuditaranga",
+    nameKn: "ನುಡಿತರಂಗ",
     subTheme: "Karunada Vaibhava",
     subThemeKn: "ಕರುನಾಡ ವೈಭವ",
     edition: "Grand 5-Day Cultural Festival",

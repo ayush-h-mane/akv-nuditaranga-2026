@@ -4,7 +4,7 @@ export const translations = {
       home: "ಮುಖಪುಟ",
       about: "ವೇದಿಕೆಯ ಬಗ್ಗೆ",
       activities: "ಚಟುವಟಿಕೆಗಳು",
-      nuditaranga: "ನುಡಿತರಂಗ ೨೦೨೬",
+      nuditaranga: "ನುಡಿತರಂಗ",
       highlights: "ಆಕರ್ಷಣೆಗಳು",
       events: "ಸ್ಪರ್ಧೆಗಳು",
       gallery: "ಚಿತ್ರಶಾಲೆ",
@@ -19,7 +19,7 @@ export const translations = {
       title1: "ಆಚಾರ್ಯ ಕನ್ನಡ ವೇದಿಕೆ",
       subtitle: "ಕನ್ನಡದ ಕಂಪು • ಸಂಸ್ಕೃತಿಯ ಸೊಬಗು • ಪ್ರತಿಭೆಯ ಅನಾವರಣ",
       description: "ಆಚಾರ್ಯ ಕ್ಯಾಂಪಸ್‌ನಲ್ಲಿ ಕನ್ನಡ ಭಾಷೆ, ಸಾಹಿತ್ಯ, ಕಲೆ ಮತ್ತು ಸಾಂಸ್ಕೃತಿಕ ಪರಂಪರೆಯನ್ನು ಎತ್ತಿಹಿಡಿಯುವ ಪ್ರಮುಖ ವಿದ್ಯಾರ್ಥಿ ಸಾಂಸ್ಕೃತಿಕ ವೇದಿಕೆ.",
-      ctaExplore: "ನುಡಿತರಂಗ ೨೦೨೬ ಅನ್ವೇಷಿಸಿ",
+      ctaExplore: "ನುಡಿತರಂಗ ಅನ್ವೇಷಿಸಿ",
       ctaAbout: "ವೇದಿಕೆಯ ಪರಿಚಯ",
       days: "ದಿನಗಳು",
       hours: "ಗಂಟೆಗಳು",
@@ -67,7 +67,7 @@ export const translations = {
       viewDetails: "ವಿವರ ವೀಕ್ಷಿಸಿ"
     },
     nuditaranga: {
-      badge: "ನುಡಿತರಂಗ ೨೦೨೬ ಮಹೋತ್ಸವ",
+      badge: "ನುಡಿತರಂಗ ಮಹೋತ್ಸವ",
       heading: "ಕರುನಾಡ ವೈಭವ ೨೦೨೬",
       themeTitle: "ಧೈಯವಾಕ್ಯ",
       dateLabel: "ದಿನಾಂಕ",
@@ -108,7 +108,7 @@ export const translations = {
       understood: "ಅರ್ಥವಾಯಿತು, ನೋಂದಾಯಿಸಿ"
     },
     registration: {
-      heading: "ನುಡಿತರಂಗ ೨೦೨೬ ನೋಂದಣಿ",
+      heading: "ನುಡಿತರಂಗ ನೋಂದಣಿ",
       subheading: "ಸರಳ ೩ ಹಂತಗಳಲ್ಲಿ ನಿಮ್ಮ ನೋಂದಣಿಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ",
       step1: "೧. ಸ್ಪರ್ಧೆಯ ಆಯ್ಕೆ",
       step2: "೨. ಸ್ಪರ್ಧಿಯ ವಿವರಗಳು",
@@ -141,7 +141,7 @@ export const translations = {
       btnSubmit: "ನೋಂದಣಿ ದೃಢೀಕರಿಸಿ",
       submitting: "ನೋಂದಣಿ ಪ್ರಕ್ರಿಯೆ ನಡೆಯುತ್ತಿದೆ...",
       successTitle: "ನೋಂದಣಿ ಯಶಸ್ವಿಯಾಗಿದೆ!",
-      successDesc: "ನುಡಿತರಂಗ ೨೦೨೬ ಸ್ಪರ್ಧೆಗೆ ನಿಮ್ಮ ನೋಂದಣಿ ಯಶಸ್ವಿಯಾಗಿ ದಾಖಲಾಗಿದೆ.",
+      successDesc: "ನುಡಿತರಂಗ ಸ್ಪರ್ಧೆಗೆ ನಿಮ್ಮ ನೋಂದಣಿ ಯಶಸ್ವಿಯಾಗಿ ದಾಖಲಾಗಿದೆ.",
       regIdLabel: "ನೋಂದಣಿ ಸಂಖ್ಯೆ",
       downloadPass: "ಪ್ರವೇಶ ಪತ್ರ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
       printPass: "ಪ್ರಿಂಟ್ ಮಾಡಿ",
@@ -176,7 +176,7 @@ export const translations = {
     },
     admin: {
       badge: "ಆಡಳಿತ ನಿಯಂತ್ರಣ ಕೊಠಡಿ",
-      heading: "ನುಡಿತರಂಗ ೨೦೨೬ ಆಡಳಿತ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+      heading: "ನುಡಿತರಂಗ ಆಡಳಿತ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
       subheading: "ಸ್ಪರ್ಧೆಗಳು, ನೋಂದಣಿಗಳು ಮತ್ತು ಹಾಜರಾತಿ ನಿರ್ವಹಣೆ",
       tabOverview: "ಅವಲೋಕನ",
       tabRegistrations: "ನೋಂದಣಿ ಪಟ್ಟಿ",
@@ -240,7 +240,7 @@ export const translations = {
       home: "Home",
       about: "About Acharya Kannada Vedike",
       activities: "Activities",
-      nuditaranga: "Nuditaranga 2026",
+      nuditaranga: "Nuditaranga",
       highlights: "Highlights",
       events: "Events",
       gallery: "Gallery",
@@ -255,7 +255,7 @@ export const translations = {
       title1: "ACHARYA KANNADA VEDIKE",
       subtitle: "Fragrance of Kannada • Elegance of Culture • Unveiling of Talent",
       description: "A premier student cultural community committed to preserving, cherishing, and elevating the rich linguistic heritage, arts, and folklore of Karnataka at Acharya Campus.",
-      ctaExplore: "Explore Nuditaranga 2026",
+      ctaExplore: "Explore Nuditaranga",
       ctaAbout: "Know About Acharya Kannada Vedike",
       days: "Days",
       hours: "Hours",
@@ -303,7 +303,7 @@ export const translations = {
       viewDetails: "View Details"
     },
     nuditaranga: {
-      badge: "Nuditaranga 2026 Celebration",
+      badge: "Nuditaranga Celebration",
       heading: "Karunada Vaibhava 2026",
       themeTitle: "Festival Theme",
       dateLabel: "Festival Dates",
@@ -344,7 +344,7 @@ export const translations = {
       understood: "I Understand, Proceed to Register"
     },
     registration: {
-      heading: "Nuditaranga 2026 Registration",
+      heading: "Nuditaranga Registration",
       subheading: "Complete your online registration in 3 simple steps",
       step1: "1. Select Event",
       step2: "2. Participant Details",
@@ -377,7 +377,7 @@ export const translations = {
       btnSubmit: "Submit Registration",
       submitting: "Submitting your registration...",
       successTitle: "Registration Confirmed!",
-      successDesc: "Your registration for Nuditaranga 2026 has been successfully verified and booked.",
+      successDesc: "Your registration for Nuditaranga has been successfully verified and booked.",
       regIdLabel: "Official Registration ID",
       downloadPass: "Download Festival Pass",
       printPass: "Print Pass",
@@ -412,7 +412,7 @@ export const translations = {
     },
     admin: {
       badge: "Administrative Control Room",
-      heading: "Nuditaranga 2026 Admin Dashboard",
+      heading: "Nuditaranga Admin Dashboard",
       subheading: "Real-time registration monitoring, capacity controls, and attendance analytics",
       tabOverview: "Overview",
       tabRegistrations: "Registrations Roster",

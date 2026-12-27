@@ -2,7 +2,9 @@
   "production_version": "2.3.51",
   "staged_version": "2.3.52",
   "status": "STAGED_DEVELOPMENT",
-  "pending_changes": [],
+  "pending_changes": [
+    "Replaced 'Nuditaranga 2026' / 'ನುಡಿತರಂಗ ೨೦೨೬' with 'Nuditaranga' / 'ನುಡಿತರಂಗ' across headers, footers, siteConfig.js, translations.js, and AuthPortal"
+  ],
   "history": [
     {
       "version": "2.3.51",
