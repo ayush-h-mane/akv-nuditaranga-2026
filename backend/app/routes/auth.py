@@ -238,10 +238,8 @@ def register_student(
     response: Response,
     db: Session = Depends(get_db)
 ):
-    raise HTTPException(
-        status_code=status.HTTP_403_FORBIDDEN,
-        detail="Registrations Closed: All Volunteer, Participant, and Student registrations for AKV Nuditaranga 2026 are officially closed."
-    )
+    if payload.password != payload.confirm_password:
+        raise HTTPException(status_code=400, detail="Passwords do not match.")
 
     if payload.role == "VOLUNTEER" and not payload.volunteer_domain:
         raise HTTPException(status_code=400, detail="AKV domain is required for volunteers.")
@@ -781,10 +779,8 @@ def register_admin(
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db)
 ):
-    raise HTTPException(
-        status_code=status.HTTP_403_FORBIDDEN,
-        detail="Registrations Closed: All Coordinator and Working Committee registrations for AKV Nuditaranga 2026 are officially closed."
-    )
+    if payload.password != payload.confirm_password:
+        raise HTTPException(status_code=400, detail="Passwords do not match.")
 
     # Resolve username, faculty ID, and AUID based on admin_type
     admin_type = payload.admin_type or "WORKING_COMMITTEE"
