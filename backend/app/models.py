@@ -212,6 +212,7 @@ class Activity(Base):
     tag_en = Column(String, nullable=True, default="")
     tag_kn = Column(String, nullable=True, default="")
     icon = Column(String, nullable=True, default="")
+    external_link = Column(String, nullable=True, default="")
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 

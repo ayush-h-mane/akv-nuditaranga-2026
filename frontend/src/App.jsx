@@ -67,6 +67,7 @@ import { api } from "./services/api";
 import { ShieldAlert } from "lucide-react";
 import { MaintenancePage } from "./components/MaintenancePage";
 import { EventEndedBanner } from "./components/EventEndedBanner";
+import { AnthemPlayer } from "./components/AnthemPlayer";
 import { isMaintenanceModeActive } from "./config/maintenanceConfig";
 
 /**
@@ -813,6 +814,7 @@ export function AppContent() {
       </main>
 
       <Footer setCurrentView={navigatePath} />
+      <AnthemPlayer />
     </div>
   );
 }

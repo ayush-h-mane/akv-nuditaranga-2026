@@ -1276,7 +1276,8 @@ export const SuperAdminDashboard = ({ onNavigateHome, isDeveloperMode = false })
         activity_date: currentActivity.activity_date,
         image: currentActivity.image_url,
         image_url: currentActivity.image_url,
-        category: currentActivity.category || "Major Activity"
+        category: currentActivity.category || "Major Activity",
+        external_link: (currentActivity.external_link || "").trim(),
       };
 
       if (activityModal === "new") {
@@ -7273,6 +7274,17 @@ export const SuperAdminDashboard = ({ onNavigateHome, isDeveloperMode = false })
                   onChange={(e) => setCurrentActivity({ ...currentActivity, desc_kn: e.target.value })}
                   placeholder="ಕಾರ್ಯಕ್ರಮದ ಸಂಪೂರ್ಣ ವಿವರ, ವಿದ್ಯಾರ್ಥಿಗಳ ಭಾಗವಹಿಸುವಿಕೆ ಹಾಗೂ ಮಹತ್ವ..."
                   className="w-full px-3 py-2 rounded-xl border border-stone-300 mt-1 text-sm font-kannada focus:ring-2 focus:ring-kar-red"
+                />
+              </div>
+
+              <div>
+                <label className="font-bold text-stone-700 uppercase text-xs">External Link (Optional)</label>
+                <input
+                  type="url"
+                  value={currentActivity.external_link || ""}
+                  onChange={(e) => setCurrentActivity({ ...currentActivity, external_link: e.target.value })}
+                  placeholder="https://example.com (optional link for details, video, or registration)"
+                  className="w-full px-3 py-2 rounded-xl border border-stone-300 mt-1 text-sm focus:ring-2 focus:ring-kar-red"
                 />
               </div>
 
