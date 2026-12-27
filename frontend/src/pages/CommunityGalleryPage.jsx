@@ -41,10 +41,10 @@ export const CommunityGalleryPage = ({ setCurrentView, onOpenAuthTab }) => {
     return params.get("mode") === "upload";
   });
 
-  const [items, setItems] = useState([]);
-  const [total, setTotal] = useState(0);
+  const [items, setItems] = useState(() => api.getCachedGallery().slice(0, PAGE_SIZE));
+  const [total, setTotal] = useState(() => api.getCachedGallery().length);
   const [hasMore, setHasMore] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => api.getCachedGallery().length === 0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [searchInput, setSearchInput] = useState("");
   const debouncedSearch = useDebounce(searchInput, 300);
@@ -67,7 +67,7 @@ export const CommunityGalleryPage = ({ setCurrentView, onOpenAuthTab }) => {
   const fetchPage = useCallback(
     async (offset = 0, append = false) => {
       if (append) setLoadingMore(true);
-      else setLoading(true);
+      else if (items.length === 0 || debouncedSearch) setLoading(true);
       try {
         const res = await api.getGalleryPaginated({
           limit: PAGE_SIZE,
@@ -91,6 +91,37 @@ export const CommunityGalleryPage = ({ setCurrentView, onOpenAuthTab }) => {
     fetchPage(0, false);
   }, [fetchPage]);
 
+  // Live like counts polling every 5s when tab is visible
+  useEffect(() => {
+    const syncLikes = async () => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      try {
+        const res = await api.getGalleryLikes();
+        const likesMap = res?.likes;
+        if (!likesMap) return;
+        setItems((prev) =>
+          prev.map((it) => {
+            const liveCount = likesMap[String(it.id)];
+            return liveCount !== undefined && liveCount !== it.likes_count
+              ? { ...it, likes_count: liveCount }
+              : it;
+          })
+        );
+        setSelectedItem((prev) => {
+          if (!prev) return prev;
+          const liveCount = likesMap[String(prev.id)];
+          return liveCount !== undefined && liveCount !== prev.likes_count
+            ? { ...prev, likes_count: liveCount }
+            : prev;
+        });
+      } catch {
+        // ignore transient polling error
+      }
+    };
+    const timer = setInterval(syncLikes, 5000);
+    return () => clearInterval(timer);
+  }, []);
+
   const handleFileSelect = (e) => {
     const picked = e.target.files?.[0];
     if (!picked) return;
@@ -107,8 +138,8 @@ export const CommunityGalleryPage = ({ setCurrentView, onOpenAuthTab }) => {
     }
     setUploading(true);
     try {
-      // Client-side WebP conversion for fast upload
-      const webpFile = await convertImageFileToWebP(file, 1600, 0.82);
+      // Client-side WebP conversion for fast upload & viewing
+      const webpFile = await convertImageFileToWebP(file, 1280, 0.75);
       const fd = new FormData();
       fd.append("file", webpFile);
       fd.append("title_en", titleEn.trim() || "Nuditaranga 2026 Memory");
@@ -382,18 +413,19 @@ export const CommunityGalleryPage = ({ setCurrentView, onOpenAuthTab }) => {
           ) : items.length > 0 ? (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {items.map((photo) => (
+                {items.map((photo, idx) => (
                   <div
                     key={photo.id}
                     onClick={() => setSelectedItem(photo)}
                     className="group bg-white rounded-3xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-xl transition-all cursor-pointer flex flex-col"
                   >
-                    <div className="relative aspect-[4/3] w-full bg-stone-900 overflow-hidden">
+                    <div className="relative aspect-[4/3] w-full bg-stone-200 overflow-hidden">
                       <img
-                        src={optimizePublicSupabaseImageUrl(photo.image || photo.image_url, 800, 75)}
+                        src={optimizePublicSupabaseImageUrl(photo.image || photo.image_url)}
                         alt={photo.title_en}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        loading="lazy"
+                        loading={idx < 6 ? "eager" : "lazy"}
+                        fetchPriority={idx < 3 ? "high" : "auto"}
                         decoding="async"
                       />
                       {isModerator && (

@@ -35,6 +35,37 @@ export const GallerySection = ({ onOpenGalleryPage }) => {
     loadGallery();
   }, []);
 
+  // Poll live like counts every 5s when tab is visible
+  useEffect(() => {
+    const syncLikes = async () => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      try {
+        const res = await api.getGalleryLikes();
+        const likesMap = res?.likes;
+        if (!likesMap) return;
+        setGallery((prev) =>
+          prev.map((item) => {
+            const liveCount = likesMap[String(item.id)];
+            return liveCount !== undefined && liveCount !== item.likes_count
+              ? { ...item, likes_count: liveCount }
+              : item;
+          })
+        );
+        setSelectedImage((prev) => {
+          if (!prev) return prev;
+          const liveCount = likesMap[String(prev.id)];
+          return liveCount !== undefined && liveCount !== prev.likes_count
+            ? { ...prev, likes_count: liveCount }
+            : prev;
+        });
+      } catch {
+        // ignore transient polling error
+      }
+    };
+    const timer = setInterval(syncLikes, 5000);
+    return () => clearInterval(timer);
+  }, []);
+
   const loadGallery = async () => {
     try {
       const data = await api.getGallery("all", true);
@@ -49,6 +80,17 @@ export const GallerySection = ({ onOpenGalleryPage }) => {
   };
 
   const slides = gallery.slice(0, 10);
+
+  // Preload next slide image for instant slideshow transitions
+  useEffect(() => {
+    if (slides.length <= 1) return;
+    const nextIdx = (slideIndex + 1) % slides.length;
+    const nextSrc = slides[nextIdx]?.image || slides[nextIdx]?.image_url;
+    if (nextSrc) {
+      const preloader = new Image();
+      preloader.src = nextSrc;
+    }
+  }, [slideIndex, slides]);
 
   const nextSlide = useCallback(() => {
     if (slides.length === 0) return;

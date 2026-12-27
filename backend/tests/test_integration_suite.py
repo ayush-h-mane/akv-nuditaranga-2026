@@ -173,10 +173,13 @@ def test_community_gallery_upload_webp_pagination_like_and_moderation():
     assert pag_data["total"] >= 1
     assert any(it["id"] == item_id for it in pag_data["items"])
 
-    # 5. Optimistic like increments likes_count
+    # 5. Optimistic like increments likes_count and /api/gallery/likes reflects it live
     like_res = client.post(f"/api/gallery/{item_id}/like")
     assert like_res.status_code == 200
     assert like_res.json()["likes_count"] >= 1
+    live_likes = client.get("/api/gallery/likes")
+    assert live_likes.status_code == 200
+    assert live_likes.json()["likes"][str(item_id)] >= 1
 
     # 6. Regular student cannot edit or delete
     forbidden_edit = client.put(
