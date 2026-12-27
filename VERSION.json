@@ -1,11 +1,14 @@
 {
-  "production_version": "2.3.51",
-  "staged_version": "2.3.52",
-  "status": "STAGED_DEVELOPMENT",
-  "pending_changes": [
-    "Replaced 'Nuditaranga 2026' / 'ನುಡಿತರಂಗ ೨೦೨೬' with 'Nuditaranga' / 'ನುಡಿತರಂಗ' across headers, footers, siteConfig.js, translations.js, and AuthPortal"
-  ],
+  "production_version": "2.3.52",
+  "staged_version": "2.3.53",
+  "status": "DEPLOYED_TO_PRODUCTION",
+  "pending_changes": [],
   "history": [
+    {
+      "version": "2.3.52",
+      "released_at": "2026-12-27T20:36:11+0000",
+      "description": "AKV Nuditaranga 2026 v2.3.52: Replaced 'Nuditaranga 2026' / '\u0ca8\u0cc1\u0ca1\u0cbf\u0ca4\u0cb0\u0c82\u0c97 \u0ce8\u0ce6\u0ce8\u0cec' with 'Nuditaranga' / '\u0ca8\u0cc1\u0ca1\u0cbf\u0ca4\u0cb0\u0c82\u0c97' across headers, footers, siteConfig.js, translations.js, and AuthPortal"
+    },
     {
       "version": "2.3.51",
       "released_at": "2026-12-27T20:29:51+0000",
