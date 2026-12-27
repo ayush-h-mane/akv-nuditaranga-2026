@@ -1,9 +1,14 @@
 {
-  "production_version": "2.3.47",
-  "staged_version": "2.3.48",
+  "production_version": "2.3.48",
+  "staged_version": "2.3.49",
   "status": "DEPLOYED_TO_PRODUCTION",
   "pending_changes": [],
   "history": [
+    {
+      "version": "2.3.48",
+      "released_at": "2026-12-27T20:08:42+0000",
+      "description": "AKV Nuditaranga 2026 v2.3.48: Show optional Open Link button directly on Major Activities cards only when an external_link is available; Moved AnthemPlayer from bottom-right floating bar into a fixed white-theme card below Know About Acharya Kannada Vedike with autoplay, equalizer animation, progress bar, and download button"
+    },
     {
       "version": "2.3.47",
       "released_at": "2026-12-27T19:59:19+0000",

@@ -846,7 +846,6 @@ export function AppContent() {
       </main>
 
       <Footer setCurrentView={navigatePath} />
-      <AnthemPlayer />
     </div>
   );
 }
