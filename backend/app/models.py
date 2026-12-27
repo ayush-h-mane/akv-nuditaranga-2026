@@ -226,6 +226,10 @@ class GalleryItem(Base):
     desc_kn = Column(Text, nullable=True, default="")
     image = Column(Text, nullable=False)
     event_date = Column(String, nullable=True, default="")  # Date of the event (e.g. YYYY-MM-DD)
+    uploaded_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    uploaded_by_name = Column(String, nullable=True, default="AKV Member")
+    uploaded_by_role = Column(String, nullable=True, default="USER")
+    likes_count = Column(Integer, default=0, nullable=False)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
 

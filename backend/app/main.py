@@ -5,6 +5,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from .config import settings
+from .cache import fast_cache
+from .core.security import (
+    SecurityHeadersMiddleware,
+    RateLimitMiddleware,
+    IdempotencyMiddleware,
+    BrotliMiddleware,
+)
+from .core.observability import (
+    ObservabilityMiddleware,
+    latency_tracker,
+    setup_opentelemetry,
+)
+from .core.resilience import storage_breaker, email_breaker, job_queue
 from .database import engine, Base, ensure_schema_migrations
 from .seed import seed_database
 from .auth_deps import init_superadmin
@@ -34,6 +47,9 @@ app = FastAPI(
     description="Backend API for Acharya Kannada Vedike (AKV) and Nuditaranga 2026 Cultural Festival"
 )
 
+# OpenTelemetry instrumentation (non-blocking)
+_otel_enabled = setup_opentelemetry(app)
+
 # Global JSON Exception Handlers: Guarantee API always responds in valid JSON format
 @app.exception_handler(StarletteHTTPException)
 async def http_exception_handler(request: Request, exc: StarletteHTTPException):
@@ -47,11 +63,18 @@ async def global_unhandled_exception_handler(request: Request, exc: Exception):
     print(f"[UNHANDLED EXCEPTION] {request.method} {request.url.path}: {exc!r}", flush=True)
     return JSONResponse(
         status_code=500,
-        content={"detail": f"Internal server error: {str(exc)}"}
+        content={"detail": "Internal server error"}
     )
 
-# GZip compression middleware for fast response delivery
+# Compression: Brotli (preferred when Accept-Encoding includes br) + GZip fallback
 app.add_middleware(GZipMiddleware, minimum_size=1000)
+app.add_middleware(BrotliMiddleware, minimum_size=500, quality=4)
+
+# Security, Rate Limiting, Idempotency & Observability
+app.add_middleware(SecurityHeadersMiddleware)
+app.add_middleware(IdempotencyMiddleware)
+app.add_middleware(RateLimitMiddleware)
+app.add_middleware(ObservabilityMiddleware)
 
 # CORS configuration
 allowed_origins = [
@@ -79,7 +102,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["Content-Disposition"],
+    expose_headers=["Content-Disposition", "X-Request-ID", "X-Response-Time-Ms", "X-Idempotency-Replayed"],
 )
 
 # Startup routine
@@ -119,10 +142,34 @@ def health_check():
         "status": "healthy",
         "maintenance": settings.MAINTENANCE_MODE,
         "maintenance_until": settings.MAINTENANCE_UNTIL,
-        "message": "Scheduled maintenance in progress until 16th October 2026, 10:00 AM IST" if settings.MAINTENANCE_MODE else "Operational",
+        "event_ended": settings.EVENT_ENDED,
+        "event_ended_message_en": settings.EVENT_ENDED_MESSAGE_EN,
+        "event_ended_message_kn": settings.EVENT_ENDED_MESSAGE_KN,
+        "next_event_name": settings.NEXT_EVENT_NAME,
+        "message": (
+            settings.EVENT_ENDED_MESSAGE_EN
+            if settings.EVENT_ENDED
+            else ("Scheduled maintenance in progress" if settings.MAINTENANCE_MODE else "Operational")
+        ),
         "app": settings.APP_NAME,
         "fest": settings.FEST_NAME,
-        "version": settings.APP_VERSION
+        "version": settings.APP_VERSION,
+        "otel_enabled": _otel_enabled,
+        "cache": fast_cache.stats(),
+    }
+
+@app.get("/api/metrics")
+def get_api_metrics():
+    """Exposes p50/p95/p99 API latency metrics, cache stats, circuit breakers, and job queue stats."""
+    return {
+        "latency": latency_tracker.summary(),
+        "cache": fast_cache.stats(),
+        "circuit_breakers": {
+            "supabase_storage": storage_breaker.status(),
+            "email_relay": email_breaker.status(),
+        },
+        "job_queue": job_queue.stats(),
+        "otel_enabled": _otel_enabled,
     }
 
 if __name__ == "__main__":

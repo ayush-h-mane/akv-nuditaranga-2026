@@ -4,7 +4,7 @@ import hashlib
 import secrets
 import datetime
 from typing import Optional
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response, status
 from pydantic import BaseModel, EmailStr, Field, field_validator
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import func, or_
@@ -16,6 +16,8 @@ from ..auth_deps import (
     get_password_hash,
     create_access_token,
     get_current_user,
+    set_auth_cookie,
+    clear_auth_cookie,
     ensure_authorized_superadmins,
     ensure_developer_account,
     SUPERADMIN_DEFINITIONS,
@@ -232,6 +234,7 @@ def user_to_dict(user: User, admin_profile: Optional[Admin] = None) -> dict:
 def register_student(
     payload: StudentRegisterRequest,
     background_tasks: BackgroundTasks,
+    response: Response,
     db: Session = Depends(get_db)
 ):
     if payload.password != payload.confirm_password:
@@ -322,6 +325,7 @@ def register_student(
 
     # Generate token
     token = create_access_token({"sub": str(new_user.id), "role": new_user.role})
+    set_auth_cookie(response, token)
 
     return {
         "success": True,
@@ -334,7 +338,7 @@ def register_student(
 # 2. STUDENT LOGIN
 # ==========================================
 @router.post("/login/student")
-def login_student(payload: StudentLoginRequest, db: Session = Depends(get_db)):
+def login_student(payload: StudentLoginRequest, response: Response, db: Session = Depends(get_db)):
     clean_input = payload.auid.strip()
     clean_auid = clean_input.upper()
     clean_email = clean_input.lower()
@@ -400,12 +404,18 @@ def login_student(payload: StudentLoginRequest, db: Session = Depends(get_db)):
         )
 
     token = create_access_token({"sub": str(user.id), "role": user.role})
+    set_auth_cookie(response, token)
     return {
         "success": True,
         "message": "Login successful",
         "token": token,
         "user": user_to_dict(user, admin_profile=None)
     }
+
+@router.post("/logout")
+def logout_user(response: Response):
+    clear_auth_cookie(response)
+    return {"success": True, "message": "Logged out successfully"}
 
 # ==========================================
 # 3. FORGOT PASSWORD
@@ -946,7 +956,7 @@ def register_admin(
 # 6. ADMIN LOGIN
 # ==========================================
 @router.post("/login/admin")
-def login_admin(payload: AdminLoginRequest, db: Session = Depends(get_db)):
+def login_admin(payload: AdminLoginRequest, response: Response, db: Session = Depends(get_db)):
     clean_uname = payload.username.strip().lower()
     clean_pw = payload.password.strip()
 
@@ -1041,6 +1051,7 @@ def login_admin(payload: AdminLoginRequest, db: Session = Depends(get_db)):
         )
 
     token = create_access_token({"sub": str(admin_entry.user.id), "role": admin_entry.user.role})
+    set_auth_cookie(response, token)
     return {
         "success": True,
         "message": "Admin login successful",
@@ -1060,7 +1071,7 @@ def login_admin(payload: AdminLoginRequest, db: Session = Depends(get_db)):
 # ==========================================
 @router.post("/login/superadmin")
 @router.post("/superadmin/login")
-def login_superadmin(payload: AdminLoginRequest, db: Session = Depends(get_db)):
+def login_superadmin(payload: AdminLoginRequest, response: Response, db: Session = Depends(get_db)):
     clean_uname = payload.username.strip().lower()
     clean_pw = payload.password.strip()
 
@@ -1224,6 +1235,7 @@ def login_superadmin(payload: AdminLoginRequest, db: Session = Depends(get_db)):
                 db.rollback()
 
         token = create_access_token({"sub": str(db_sa.id), "role": "SUPERADMIN"})
+        set_auth_cookie(response, token)
         user_dict = user_to_dict(db_sa, admin_entry)
         return {
             "success": True,
@@ -1247,7 +1259,7 @@ def login_superadmin(payload: AdminLoginRequest, db: Session = Depends(get_db)):
 # ==========================================
 @router.post("/login/developer")
 @router.post("/developer/login")
-def login_developer(payload: AdminLoginRequest, db: Session = Depends(get_db)):
+def login_developer(payload: AdminLoginRequest, response: Response, db: Session = Depends(get_db)):
     clean_uname = payload.username.strip().lower()
     clean_pw = payload.password.strip()
 
@@ -1279,6 +1291,7 @@ def login_developer(payload: AdminLoginRequest, db: Session = Depends(get_db)):
         )
 
     token = create_access_token({"sub": str(dev_user.id), "role": "DEVELOPER"})
+    set_auth_cookie(response, token)
     user_dict = user_to_dict(dev_user, admin_entry)
     user_dict["role"] = "DEVELOPER"
     return {

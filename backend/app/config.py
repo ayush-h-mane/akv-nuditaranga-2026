@@ -72,8 +72,30 @@ class Settings(BaseSettings):
 
     FEST_NAME: str = "Nuditaranga 2026"
     FEST_DATE: str = "2026-11-01T09:00:00"
-    MAINTENANCE_MODE: bool = True
+    MAINTENANCE_MODE: bool = os.getenv("MAINTENANCE_MODE", "false").lower() == "true"
     MAINTENANCE_UNTIL: str = "2026-10-16T10:00:00+05:30"
+
+    # Event Lifecycle (Post-Event State)
+    EVENT_ENDED: bool = os.getenv("EVENT_ENDED", "true").lower() == "true"
+    EVENT_ENDED_MESSAGE_EN: str = os.getenv(
+        "EVENT_ENDED_MESSAGE_EN",
+        "Nuditaranga 2026 has officially concluded! Thank you for making it unforgettable. Please wait for our next event updates."
+    )
+    EVENT_ENDED_MESSAGE_KN: str = os.getenv(
+        "EVENT_ENDED_MESSAGE_KN",
+        "ನುಡಿತರಂಗ ೨೦೨೬ ಯಶಸ್ವಿಯಾಗಿ ಮುಕ್ತಾಯಗೊಂಡಿದೆ! ಭಾಗವಹಿಸಿದ ಎಲ್ಲರಿಗೂ ಧನ್ಯವಾದಗಳು. ಮುಂದಿನ ಕಾರ್ಯಕ್ರಮದ ನವೀಕರಣಗಳಿಗಾಗಿ ಕಾಯಿರಿ."
+    )
+    NEXT_EVENT_NAME: str = os.getenv("NEXT_EVENT_NAME", "Nuditaranga 2027")
+
+    # Redis Cache & Rate Limiting
+    REDIS_URL: str = (os.getenv("REDIS_URL") or "").strip().strip("\"'")
+    RATE_LIMIT_ENABLED: bool = os.getenv("RATE_LIMIT_ENABLED", "true").lower() == "true"
+    RATE_LIMIT_PER_MINUTE: int = int(os.getenv("RATE_LIMIT_PER_MINUTE", "180"))
+    AUTH_RATE_LIMIT_PER_MINUTE: int = int(os.getenv("AUTH_RATE_LIMIT_PER_MINUTE", "30"))
+
+    # Cookie & Observability
+    COOKIE_SECURE: bool = os.getenv("COOKIE_SECURE", "true" if os.environ.get("VERCEL") else "false").lower() == "true"
+    OTEL_ENABLED: bool = os.getenv("OTEL_ENABLED", "true").lower() == "true"
 
     class Config:
         env_file = ".env"

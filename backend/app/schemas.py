@@ -425,6 +425,10 @@ class GalleryItemUpdate(BaseModel):
 
 class GalleryItemOut(GalleryItemBase):
     id: int
+    uploaded_by_id: Optional[int] = None
+    uploaded_by_name: Optional[str] = "AKV Member"
+    uploaded_by_role: Optional[str] = "USER"
+    likes_count: int = 0
     created_at: Optional[datetime] = None
 
     @computed_field
@@ -444,6 +448,14 @@ class GalleryItemOut(GalleryItemBase):
 
     class Config:
         from_attributes = True
+
+
+class GalleryPaginatedOut(BaseModel):
+    items: List[GalleryItemOut]
+    total: int
+    limit: int
+    offset: int
+    has_more: bool
 
 
 class SocialPostBase(BaseModel):

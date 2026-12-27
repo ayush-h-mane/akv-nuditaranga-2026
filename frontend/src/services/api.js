@@ -3633,10 +3633,55 @@ export const api = {
     return data.url;
   },
 
+  async getGalleryPaginated({ limit = 12, offset = 0, search = "" } = {}) {
+    const params = new URLSearchParams({
+      limit: String(limit),
+      offset: String(offset),
+    });
+    if (search && search.trim()) {
+      params.set("search", search.trim());
+    }
+    const res = await fetch(`${API_BASE_URL}/gallery/paginated?${params.toString()}`, {
+      credentials: "include",
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Failed to load gallery");
+    return data;
+  },
+
+  async uploadCommunityGalleryImage(formData, idempotencyKey = null) {
+    const headers = { ...getAuthHeaders() };
+    if (idempotencyKey) {
+      headers["Idempotency-Key"] = idempotencyKey;
+    }
+    const res = await fetch(`${API_BASE_URL}/gallery/upload`, {
+      method: "POST",
+      headers,
+      credentials: "include",
+      body: formData,
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Failed to upload image");
+    invalidateGalleryCache();
+    return data;
+  },
+
+  async likeGalleryItem(id) {
+    const res = await fetch(`${API_BASE_URL}/gallery/${id}/like`, {
+      method: "POST",
+      credentials: "include",
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Failed to like image");
+    invalidateGalleryCache();
+    return data;
+  },
+
   async createGalleryItem(itemData) {
     const res = await fetch(`${API_BASE_URL}/gallery`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+      credentials: "include",
       body: JSON.stringify(itemData)
     });
     const data = await res.json();
@@ -3648,7 +3693,8 @@ export const api = {
   async updateGalleryItem(id, itemData) {
     const res = await fetch(`${API_BASE_URL}/gallery/${id}`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+      credentials: "include",
       body: JSON.stringify(itemData)
     });
     const data = await res.json();
@@ -3659,12 +3705,20 @@ export const api = {
 
   async deleteGalleryItem(id) {
     const res = await fetch(`${API_BASE_URL}/gallery/${id}`, {
-      method: "DELETE"
+      method: "DELETE",
+      headers: { ...getAuthHeaders() },
+      credentials: "include",
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || "Failed to delete gallery item");
     invalidateGalleryCache();
     return data;
+  },
+
+  async getHealthStatus() {
+    const res = await fetch(`${API_BASE_URL}/health`, { credentials: "include" });
+    if (!res.ok) return null;
+    return res.json();
   },
 
   // REELS & SOCIAL POSTS APIs
