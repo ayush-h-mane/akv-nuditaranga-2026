@@ -139,7 +139,7 @@ export const GallerySection = ({ onOpenGalleryPage }) => {
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
-                onClick={onOpenGalleryPage}
+                onClick={() => onOpenGalleryPage("upload")}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-kar-red to-red-600 text-white text-xs sm:text-sm font-bold shadow-md hover:brightness-110 transition-all cursor-pointer"
               >
                 <Upload className="w-4 h-4" />
@@ -155,7 +155,7 @@ export const GallerySection = ({ onOpenGalleryPage }) => {
               </button>
               <button
                 type="button"
-                onClick={onOpenGalleryPage}
+                onClick={() => onOpenGalleryPage("browse")}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer"
               >
                 <Grid className="w-4 h-4 text-kar-red" />
@@ -343,7 +343,7 @@ export const GallerySection = ({ onOpenGalleryPage }) => {
             {onOpenGalleryPage && (
               <button
                 type="button"
-                onClick={onOpenGalleryPage}
+                onClick={() => onOpenGalleryPage("upload")}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-kar-red text-white text-xs font-bold hover:brightness-110 transition-all cursor-pointer"
               >
                 <Upload className="w-3.5 h-3.5" />

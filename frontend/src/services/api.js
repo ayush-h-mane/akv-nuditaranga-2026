@@ -3412,10 +3412,10 @@ export const api = {
 
   getCachedGallery(category = "all") {
     let list = memCache.get("gallery");
-    if (!list || list.length === 0) {
-      list = readLocalJson(STORAGE_GALLERY_KEY, null);
-      if (!list || list.length === 0) {
-        list = initialGallery;
+    if (!Array.isArray(list)) {
+      list = readLocalJson(STORAGE_GALLERY_KEY, []);
+      if (!Array.isArray(list)) {
+        list = [];
       }
       memCache.set("gallery", list);
     }
@@ -3472,24 +3472,12 @@ export const api = {
           const data = await res.json();
 
           if (Array.isArray(data)) {
-            if (data.length > 0) {
-              let result = data;
-
-              // Only an unfiltered response updates the full gallery cache.
-              if (!category || category === "all") {
-                memCache.set("gallery", data);
-                writeLocalJson(STORAGE_GALLERY_KEY, data);
-                result = this.getCachedGallery("all");
-              }
-
-              setInMemCache(key, result);
-              return result;
+            if (!category || category === "all") {
+              memCache.set("gallery", data);
+              writeLocalJson(STORAGE_GALLERY_KEY, data);
             }
-
-            // Preserve the current fallback behavior for an empty response.
-            const fallback = this.getCachedGallery(category);
-            setInMemCache(key, fallback);
-            return fallback;
+            setInMemCache(key, data);
+            return data;
           }
         }
       } catch (err) {

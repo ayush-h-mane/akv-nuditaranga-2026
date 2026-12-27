@@ -35,6 +35,12 @@ export const CommunityGalleryPage = ({ setCurrentView, onOpenAuthTab }) => {
     user?.role === "SUPERADMIN" ||
     user?.role === "DEVELOPER";
 
+  const [showUploadPanel, setShowUploadPanel] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const params = new URLSearchParams(window.location.search);
+    return params.get("mode") === "upload";
+  });
+
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   const [hasMore, setHasMore] = useState(false);
@@ -229,20 +235,31 @@ export const CommunityGalleryPage = ({ setCurrentView, onOpenAuthTab }) => {
             </p>
           </div>
 
-          <div className="relative w-full sm:w-72">
-            <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder={lang === "kn" ? "ಫೋಟೋ ಹುಡುಕಿ..." : "Search photos or uploaders..."}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-kar-red/30 focus:border-kar-red"
-            />
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="relative w-full sm:w-64">
+              <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder={lang === "kn" ? "ಫೋಟೋ ಹುಡುಕಿ..." : "Search photos or uploaders..."}
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-kar-red/30 focus:border-kar-red"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowUploadPanel((v) => !v)}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-kar-red to-red-600 text-white text-xs sm:text-sm font-bold shadow-sm hover:brightness-110 cursor-pointer shrink-0"
+            >
+              <Upload className="w-4 h-4" />
+              <span>{showUploadPanel ? "Hide Upload" : "Add Photo"}</span>
+            </button>
           </div>
         </div>
 
-        {/* Upload Portal Card */}
-        <div className="bg-white rounded-3xl border border-stone-200 shadow-sm p-5 sm:p-7">
+        {/* Upload Portal Card (Expanded when ?mode=upload or Add Photo clicked) */}
+        {showUploadPanel && (
+          <div className="bg-white rounded-3xl border border-stone-200 shadow-sm p-5 sm:p-7">
           {user ? (
             <form onSubmit={handleUpload} className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
               <div className="lg:col-span-1">
@@ -344,7 +361,8 @@ export const CommunityGalleryPage = ({ setCurrentView, onOpenAuthTab }) => {
               </button>
             </div>
           )}
-        </div>
+          </div>
+        )}
 
         {/* Gallery Grid */}
         <div>

@@ -307,7 +307,10 @@ export function AppContent() {
       }
     }
 
-    let urlToPush = normalized;
+    const [cleanPath, queryPart] = normalized.split("?");
+    normalized = cleanPath || "/";
+
+    let urlToPush = queryPart ? `${normalized}?${queryPart}` : normalized;
     if (subMode === "register" && (normalized === "/student" || normalized === "/admin" || normalized === "/faculty")) {
       urlToPush = `${normalized}?mode=register`;
     }
