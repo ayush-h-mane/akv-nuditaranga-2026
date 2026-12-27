@@ -1,9 +1,14 @@
 {
-  "production_version": "2.3.46",
-  "staged_version": "2.3.47",
+  "production_version": "2.3.47",
+  "staged_version": "2.3.48",
   "status": "DEPLOYED_TO_PRODUCTION",
   "pending_changes": [],
   "history": [
+    {
+      "version": "2.3.47",
+      "released_at": "2026-12-27T19:59:19+0000",
+      "description": "AKV Nuditaranga 2026 v2.3.47: Added Namma Kannada AKV Anthem MP3 (frontend/public/audio/namma-kannada-akv-anthem.mp3) for soft looped background playback and download in AnthemPlayer; Updated automated-rollback.yml to handle Vercel bot-challenge HTTP 429 responses and merge-commit reverts"
+    },
     {
       "version": "2.3.46",
       "released_at": "2026-12-27T19:38:35+0000",
