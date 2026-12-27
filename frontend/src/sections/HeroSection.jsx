@@ -2,10 +2,12 @@ import React, { useState } from "react";
 import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
 import { siteConfig } from "../config/siteConfig";
+import { CountdownTimer } from "../components/CountdownTimer";
 import { 
   Sparkles, 
   ArrowRight, 
-  BookOpen
+  BookOpen,
+  Flame
 } from "lucide-react";
 
 export const HeroSection = ({ onExploreNuditaranga, onKnowAbout, onOpenAuthTab, setCurrentView }) => {
@@ -68,7 +70,7 @@ export const HeroSection = ({ onExploreNuditaranga, onKnowAbout, onOpenAuthTab, 
             {lang === "kn" ? siteConfig.name.kn : siteConfig.name.en}
           </p>
           <p className="text-sm sm:text-lg font-extrabold text-amber-800 uppercase tracking-widest font-mono">
-            {lang === "kn" ? "ನುಡಿತರಂಗ - ೨೦೨೬" : "Nuditaranga - 2026"}
+            {lang === "kn" ? "ನುಡಿತರಂಗ" : "Nuditaranga"}
           </p>
           <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black text-stone-900 tracking-tight font-display mt-1 pb-1">
             <span className="block text-transparent bg-clip-text bg-gradient-to-r from-kar-red via-red-600 to-amber-600 font-kannada-serif font-black">
@@ -149,6 +151,16 @@ export const HeroSection = ({ onExploreNuditaranga, onKnowAbout, onOpenAuthTab, 
             <BookOpen className="w-5 h-5 text-kar-red" />
             <span>{t("hero.ctaAbout")}</span>
           </button>
+        </div>
+
+        {/* Live Countdown Timer Card for Nuditaranga-2027 */}
+        <div className="relative pt-6 pb-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-amber-900 bg-amber-100/80 mb-4">
+            <Flame className="w-3.5 h-3.5 text-kar-red animate-pulse" />
+            <span>{lang === "kn" ? "ನುಡಿತರಂಗ-೨೦೨೭ ಪ್ರಾರಂಭವಾಗಲು..." : "Nuditaranga-2027 begins in..."}</span>
+          </div>
+
+          <CountdownTimer />
         </div>
 
         {/* Bottom 4 Feature Ribbons */}

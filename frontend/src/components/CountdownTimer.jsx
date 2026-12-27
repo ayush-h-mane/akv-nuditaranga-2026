@@ -14,8 +14,8 @@ export const CountdownTimer = () => {
 
   useEffect(() => {
     const calculateTime = () => {
-      // Oct 30, 2026, 14:30:00 IST = Oct 30, 2026, 09:00:00 UTC
-      const targetUtc = Date.UTC(2026, 9, 30, 9, 0, 0);
+      // Nov 1, 2027, 00:00:00 IST = Oct 31, 2027, 18:30:00 UTC
+      const targetUtc = Date.UTC(2027, 9, 31, 18, 30, 0);
       const now = Date.now();
       const difference = targetUtc - now;
 

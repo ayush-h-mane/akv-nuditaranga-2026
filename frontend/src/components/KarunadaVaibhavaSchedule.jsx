@@ -17,13 +17,15 @@ import {
   Maximize2, 
   X, 
   ArrowRight,
-  CheckCircle2
+  CheckCircle2,
+  Loader2
 } from "lucide-react";
 import { api } from "../services/api";
 import { useHistoryModal } from "../utils/useHistoryModal";
 
 export const KarunadaVaibhavaSchedule = ({ onRegisterClick }) => {
   const { lang, t } = useLanguage();
+  const [selectedYear, setSelectedYear] = useState("2027");
   const [selectedDayIndex, setSelectedDayIndex] = useState(0);
   const [posterModalOpen, setPosterModalOpen] = useState(false);
   const [activeDialogDay, setActiveDialogDay] = useState(null);
@@ -128,6 +130,60 @@ export const KarunadaVaibhavaSchedule = ({ onRegisterClick }) => {
           </div>
         </div>
 
+        {/* Year Selector Tabs (2026 / 2027) */}
+        <div className="flex items-center justify-center gap-3 mb-8">
+          {["2026", "2027"].map((yr) => {
+            const active = selectedYear === yr;
+            return (
+              <button
+                key={yr}
+                type="button"
+                onClick={() => setSelectedYear(yr)}
+                className={`px-6 py-2.5 rounded-2xl text-sm font-black tracking-wider transition-all cursor-pointer border ${
+                  active
+                    ? "bg-gradient-to-r from-kar-red to-amber-500 text-white border-amber-300 shadow-lg shadow-red-900/30 scale-105"
+                    : "bg-stone-900/80 text-stone-300 border-stone-700 hover:border-amber-400/50 hover:text-white"
+                }`}
+              >
+                {yr === "2026"
+                  ? lang === "kn"
+                    ? "೨೦೨೬ ಕಾರ್ಯಕ್ರಮ"
+                    : "2026"
+                  : lang === "kn"
+                  ? "೨೦೨೭ (ಹೊಸದು)"
+                  : "2027"}
+              </button>
+            );
+          })}
+        </div>
+
+        {selectedYear === "2027" ? (
+          <div className="max-w-2xl mx-auto rounded-3xl bg-stone-900/80 border border-amber-400/30 p-8 sm:p-12 text-center shadow-2xl mb-8">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center mb-4">
+              <Loader2 className="w-7 h-7 text-amber-300 animate-spin" />
+            </div>
+            <h3 className="text-xl sm:text-2xl font-black text-white font-display mb-2">
+              {lang === "kn" ? "ನುಡಿತರಂಗ ೨೦೨೭" : "Nuditaranga 2027"}
+            </h3>
+            <p className="text-sm sm:text-base font-bold text-amber-300 mb-3">
+              {lang === "kn" ? "ಉತ್ಸಾಹದಿಂದ ಲೋಡ್ ಆಗುತ್ತಿದೆ...." : "Loading with excitement...."}
+            </p>
+            <p className="text-xs text-stone-400 mb-6">
+              {lang === "kn"
+                ? "೨೦೨೬ ರ ೫ ದಿನಗಳ ಕಾರ್ಯಕ್ರಮ ಪಟ್ಟಿಯನ್ನು ನೋಡಲು ಮೇಲಿನ ೨೦೨೬ ಟ್ಯಾಬ್ ಅನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ."
+                : "Tap the 2026 tab above to view the 5-day Nuditaranga 2026 schedule."}
+            </p>
+            <button
+              type="button"
+              onClick={() => setSelectedYear("2026")}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-400/40 text-amber-200 text-xs font-extrabold transition-all cursor-pointer"
+            >
+              <span>{lang === "kn" ? "೨೦೨೬ ಕಾರ್ಯಕ್ರಮ ವೀಕ್ಷಿಸಿ" : "View 2026 Schedule"}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        ) : (
+          <>
         {/* Mobile View: Event cards */}
         <div className="flex sm:hidden flex-col gap-3 mb-8">
           {scheduleDays.map((item, idx) => {
@@ -313,6 +369,8 @@ export const KarunadaVaibhavaSchedule = ({ onRegisterClick }) => {
           </div>
         )}
 
+          </>
+        )}
       </div>
 
       {/* Centered Dialogue Box Modal for Schedule Day Details */}
