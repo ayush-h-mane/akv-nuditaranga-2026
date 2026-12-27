@@ -5804,72 +5804,81 @@ export const SuperAdminDashboard = ({ onNavigateHome, isDeveloperMode = false })
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 items-stretch">
                 {/* Excel XLSX Export Card */}
-                <div className="p-6 rounded-3xl border-2 border-emerald-200 bg-emerald-50/40 space-y-4 flex flex-col justify-between">
-                  <div className="space-y-4">
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md">
-                      <FileSpreadsheet className="w-6 h-6" />
+                <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl border-2 border-emerald-200 bg-emerald-50/40 space-y-4 flex flex-col justify-between h-full shadow-xs hover:shadow-md transition-shadow">
+                  <div className="space-y-3 sm:space-y-4">
+                    <div className="flex sm:block items-center gap-3">
+                      <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shrink-0">
+                        <FileSpreadsheet className="w-5 h-5 sm:w-6 sm:h-6" />
+                      </div>
+                      <h4 className="font-extrabold text-sm sm:text-base text-stone-900 sm:mt-3 leading-snug">
+                        Official Festival Attendance Workbook (.xlsx)
+                      </h4>
                     </div>
-                    <div>
-                      <h4 className="font-extrabold text-base text-stone-900">Official Festival Attendance Workbook (.xlsx)</h4>
-                      <p className="text-xs text-stone-600 mt-1 leading-relaxed">
-                        Standardized 15-sheet committee format (Sheets 1–13 Domains, Sheet 14 Working Committee Attendance, Sheet 15 Consolidated). Generates Indian Standard Time (IST) Time In & Time Out columns and Total Days Present.
-                      </p>
-                    </div>
+                    <p className="text-xs text-stone-600 leading-relaxed">
+                      Standardized 15-sheet committee format (Sheets 1–13 Domains, Sheet 14 Working Committee Attendance, Sheet 15 Consolidated). Generates Indian Standard Time (IST) Time In & Time Out columns and Total Days Present.
+                    </p>
                   </div>
                   <button
                     type="button"
                     onClick={handleOfficialExcelExport}
                     disabled={officialExportLoading}
-                    className="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs shadow-md flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                    className="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs shadow-md flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    <Download className="w-4 h-4" />
+                    <Download className="w-4 h-4 shrink-0" />
                     <span>{officialExportLoading ? "Generating Official Workbook..." : "Download Official XLSX (15 Sheets)"}</span>
                   </button>
                 </div>
 
-                <div className="p-6 rounded-3xl border-2 border-amber-200 bg-amber-50/50 space-y-4 flex flex-col justify-between">
-                  <div className="space-y-4">
-                    <div className="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-md">
-                      <Users className="w-6 h-6" />
+                <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl border-2 border-amber-200 bg-amber-50/50 space-y-4 flex flex-col justify-between h-full shadow-xs hover:shadow-md transition-shadow">
+                  <div className="space-y-3 sm:space-y-4">
+                    <div className="flex sm:block items-center gap-3">
+                      <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-md shrink-0">
+                        <Users className="w-5 h-5 sm:w-6 sm:h-6" />
+                      </div>
+                      <h4 className="font-extrabold text-sm sm:text-base text-stone-900 sm:mt-3 leading-snug">
+                        Event Participant Details (.xlsx)
+                      </h4>
                     </div>
-                    <div>
-                      <h4 className="font-extrabold text-base text-stone-900">Event Participant Details (.xlsx)</h4>
-                      <p className="mt-1 text-xs leading-relaxed text-stone-600">Exports every registration detail into separate sheets for each event. Choose one event or include all events.</p>
-                    </div>
+                    <p className="text-xs leading-relaxed text-stone-600">
+                      Exports every registration detail into separate sheets for each event. Choose one event or include all events.
+                    </p>
                   </div>
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     <select value={registrationExportEvent} onChange={(event) => setRegistrationExportEvent(event.target.value)} className="w-full rounded-xl border border-amber-300 bg-white px-3 py-2.5 text-xs font-semibold text-stone-800">
                       <option value="all">All events — separate sheets</option>
                       {eventsList.map((event) => <option key={event.id} value={event.id}>{event.title_en || event.id}</option>)}
                     </select>
-                    <button type="button" onClick={handleEventRegistrationExport} disabled={registrationExportLoading} className="w-full rounded-xl bg-amber-600 py-3 text-xs font-extrabold text-white shadow-md transition-colors hover:bg-amber-700 disabled:opacity-50">
-                      <Download className="mr-2 inline h-4 w-4" />{registrationExportLoading ? "Building workbook…" : "Download Event Registrations"}
+                    <button type="button" onClick={handleEventRegistrationExport} disabled={registrationExportLoading} className="w-full rounded-xl bg-amber-600 py-3 px-4 text-xs font-extrabold text-white shadow-md transition-colors hover:bg-amber-700 disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer">
+                      <Download className="w-4 h-4 shrink-0" />
+                      <span>{registrationExportLoading ? "Building workbook…" : "Download Event Registrations"}</span>
                     </button>
                   </div>
                 </div>
 
                 {/* Working Committee Excel XLSX Export Card */}
-                <div className="p-6 rounded-3xl border-2 border-purple-200 bg-purple-50/40 space-y-4 flex flex-col justify-between">
-                  <div className="space-y-4">
-                    <div className="w-12 h-12 rounded-2xl bg-purple-700 text-white flex items-center justify-center shadow-md">
-                      <Briefcase className="w-6 h-6" />
+                <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl border-2 border-purple-200 bg-purple-50/40 space-y-4 flex flex-col justify-between h-full shadow-xs hover:shadow-md transition-shadow">
+                  <div className="space-y-3 sm:space-y-4">
+                    <div className="flex sm:block items-center gap-3">
+                      <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-purple-700 text-white flex items-center justify-center shadow-md shrink-0">
+                        <Briefcase className="w-5 h-5 sm:w-6 sm:h-6" />
+                      </div>
+                      <h4 className="font-extrabold text-sm sm:text-base text-stone-900 sm:mt-3 leading-snug">
+                        Working Committee Workbook (.xlsx)
+                      </h4>
                     </div>
-                    <div>
-                      <h4 className="font-extrabold text-base text-stone-900">Working Committee Workbook (.xlsx)</h4>
-                      <p className="text-xs text-stone-600 mt-1 leading-relaxed">
-                        Dedicated working committee attendance sheet with full roster, roles, daily IST Check-In and Check-Out timestamps, and days present total.
-                      </p>
-                    </div>
+                    <p className="text-xs text-stone-600 leading-relaxed">
+                      Dedicated working committee attendance sheet with full roster, roles, daily IST Check-In and Check-Out timestamps, and days present total.
+                    </p>
                   </div>
                   <button
                     type="button"
                     onClick={handleWcExcelExport}
                     disabled={wcExportLoading}
-                    className="w-full py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-xs shadow-md flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                    className="w-full py-3 px-4 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-xs shadow-md flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    <Download className="w-4 h-4" />
+                    <Download className="w-4 h-4 shrink-0" />
                     <span>{wcExportLoading ? "Generating WC Workbook..." : "Download Working Committee XLSX"}</span>
                   </button>
                 </div>
@@ -5904,25 +5913,27 @@ export const SuperAdminDashboard = ({ onNavigateHome, isDeveloperMode = false })
                 </div>
 
                 {/* CSV Export Card */}
-                <div className="p-6 rounded-3xl border border-stone-200 bg-stone-50/50 space-y-4 flex flex-col justify-between">
-                  <div className="space-y-4">
-                    <div className="w-12 h-12 rounded-2xl bg-stone-900 text-white flex items-center justify-center shadow-md">
-                      <FileText className="w-6 h-6" />
+                <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-stone-200 bg-stone-50/50 space-y-4 flex flex-col justify-between h-full shadow-xs hover:shadow-md transition-shadow">
+                  <div className="space-y-3 sm:space-y-4">
+                    <div className="flex sm:block items-center gap-3">
+                      <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-stone-900 text-white flex items-center justify-center shadow-md shrink-0">
+                        <FileText className="w-5 h-5 sm:w-6 sm:h-6" />
+                      </div>
+                      <h4 className="font-extrabold text-sm sm:text-base text-stone-900 sm:mt-3 leading-snug">
+                        Raw Attendance CSV (.csv)
+                      </h4>
                     </div>
-                    <div>
-                      <h4 className="font-extrabold text-base text-stone-900">Raw Attendance CSV (.csv)</h4>
-                      <p className="text-xs text-stone-600 mt-1 leading-relaxed">
-                        Clean CSV export containing raw volunteer check-in records, marked-by credentials, and exact UTC timestamps.
-                      </p>
-                    </div>
+                    <p className="text-xs text-stone-600 leading-relaxed">
+                      Clean CSV export containing raw volunteer check-in records, marked-by credentials, and exact UTC timestamps.
+                    </p>
                   </div>
                   <button
                     type="button"
                     onClick={handleCsvExport}
                     disabled={csvExportLoading}
-                    className="w-full py-3 rounded-xl bg-stone-900 hover:bg-black text-white font-extrabold text-xs shadow-md flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                    className="w-full py-3 px-4 rounded-xl bg-stone-900 hover:bg-black text-white font-extrabold text-xs shadow-md flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    <Download className="w-4 h-4" />
+                    <Download className="w-4 h-4 shrink-0" />
                     <span>{csvExportLoading ? "Downloading CSV..." : "Download CSV Attendance Data"}</span>
                   </button>
                 </div>
