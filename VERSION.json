@@ -2,7 +2,9 @@
   "production_version": "2.3.48",
   "staged_version": "2.3.49",
   "status": "STAGED_DEVELOPMENT",
-  "pending_changes": [],
+  "pending_changes": [
+    "Upgraded AnthemPlayer for immediate autoplay on site open with muted-autoplay fallback and automatic unmute on first user interaction"
+  ],
   "history": [
     {
       "version": "2.3.48",
