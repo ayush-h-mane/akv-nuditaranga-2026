@@ -1,5 +1,6 @@
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import Activity
@@ -7,6 +8,24 @@ from ..schemas import ActivityOut, ActivityCreate, ActivityUpdate
 from ..cache import fast_cache
 
 router = APIRouter(prefix="/activities", tags=["Activities"])
+_ACTIVITY_COLS_VERIFIED = False
+
+
+def _ensure_activity_columns(db: Session) -> None:
+    """Non-destructive, additive column check so existing production DB data is preserved."""
+    global _ACTIVITY_COLS_VERIFIED
+    if _ACTIVITY_COLS_VERIFIED:
+        return
+    try:
+        dialect = db.bind.dialect.name if db.bind else ""
+        if dialect == "postgresql":
+            db.execute(text("ALTER TABLE activities ADD COLUMN IF NOT EXISTS external_link VARCHAR DEFAULT ''"))
+            db.commit()
+        _ACTIVITY_COLS_VERIFIED = True
+    except Exception:
+        db.rollback()
+        _ACTIVITY_COLS_VERIFIED = True
+
 
 @router.get("", response_model=List[ActivityOut])
 def get_activities(
@@ -17,6 +36,7 @@ def get_activities(
     offset: Optional[int] = Query(0, ge=0),
     db: Session = Depends(get_db)
 ):
+    _ensure_activity_columns(db)
     response.headers["Cache-Control"] = (
         "public, max-age=15, s-maxage=60, stale-while-revalidate=120"
         if active_only
@@ -45,6 +65,7 @@ def get_activities(
 
 @router.get("/{activity_id}", response_model=ActivityOut)
 def get_activity(activity_id: int, response: Response, db: Session = Depends(get_db)):
+    _ensure_activity_columns(db)
     response.headers["Cache-Control"] = "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
     act = db.query(Activity).filter(Activity.id == activity_id).first()
     if not act:
@@ -53,6 +74,7 @@ def get_activity(activity_id: int, response: Response, db: Session = Depends(get
 
 @router.post("", response_model=ActivityOut)
 def create_activity(activity_in: ActivityCreate, db: Session = Depends(get_db)):
+    _ensure_activity_columns(db)
     data = {
         "category": activity_in.category or "Major Activity",
         "title_en": activity_in.title_en or activity_in.title or "Major Activity",
@@ -64,6 +86,7 @@ def create_activity(activity_in: ActivityCreate, db: Session = Depends(get_db)):
         "tag_en": activity_in.tag_en or "",
         "tag_kn": activity_in.tag_kn or "",
         "icon": activity_in.icon or "",
+        "external_link": (activity_in.external_link or activity_in.link or "").strip(),
         "is_active": activity_in.is_active if activity_in.is_active is not None else True
     }
     new_act = Activity(**data)
@@ -75,6 +98,7 @@ def create_activity(activity_in: ActivityCreate, db: Session = Depends(get_db)):
 
 @router.put("/{activity_id}", response_model=ActivityOut)
 def update_activity(activity_id: int, act_update: ActivityUpdate, db: Session = Depends(get_db)):
+    _ensure_activity_columns(db)
     act = db.query(Activity).filter(Activity.id == activity_id).first()
     if not act:
         raise HTTPException(status_code=404, detail="Activity not found")
@@ -99,6 +123,8 @@ def update_activity(activity_id: int, act_update: ActivityUpdate, db: Session = 
         act.tag_kn = act_update.tag_kn
     if act_update.icon is not None:
         act.icon = act_update.icon
+    if act_update.external_link is not None or act_update.link is not None:
+        act.external_link = (act_update.external_link if act_update.external_link is not None else act_update.link or "").strip()
     if act_update.is_active is not None:
         act.is_active = act_update.is_active
     

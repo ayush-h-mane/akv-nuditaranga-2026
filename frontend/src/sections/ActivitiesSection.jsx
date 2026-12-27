@@ -256,17 +256,30 @@ export const ActivitiesSection = () => {
             </div>
 
             {/* Sticky Action Footer */}
-            <div className="p-3 sm:p-4 bg-stone-50 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500 shrink-0">
+            <div className="p-3 sm:p-4 bg-stone-50 border-t border-stone-100 flex items-center justify-between gap-2 text-xs text-stone-500 shrink-0">
               <span className="font-semibold text-[11px] sm:text-xs text-stone-600 truncate mr-2">
                 {lang === "kn" ? "ಆಚಾರ್ಯ ವಿದ್ಯಾಸಂಸ್ಥೆಗಳು" : "Acharya Institutions"}
               </span>
-              <button
-                type="button"
-                onClick={() => setSelectedActivity(null)}
-                className="px-5 py-2 rounded-xl bg-stone-900 text-white font-bold hover:bg-stone-800 text-xs transition-transform active:scale-95 shadow-sm cursor-pointer shrink-0"
-              >
-                {lang === "kn" ? "ಮುಚ್ಚಿ" : "Close"}
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                {selectedActivity.external_link && (
+                  <a
+                    href={selectedActivity.external_link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-kar-red to-red-600 text-white font-bold text-xs shadow-sm hover:brightness-110 transition-all"
+                  >
+                    <span>{lang === "kn" ? "ಲಿಂಕ್ ತೆರೆಯಿರಿ" : "Open Link"}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setSelectedActivity(null)}
+                  className="px-5 py-2 rounded-xl bg-stone-900 text-white font-bold hover:bg-stone-800 text-xs transition-transform active:scale-95 shadow-sm cursor-pointer shrink-0"
+                >
+                  {lang === "kn" ? "ಮುಚ್ಚಿ" : "Close"}
+                </button>
+              </div>
             </div>
           </div>
         </div>,

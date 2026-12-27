@@ -1,9 +1,14 @@
 {
-  "production_version": "2.3.45",
-  "staged_version": "2.3.46",
+  "production_version": "2.3.46",
+  "staged_version": "2.3.47",
   "status": "DEPLOYED_TO_PRODUCTION",
   "pending_changes": [],
   "history": [
+    {
+      "version": "2.3.46",
+      "released_at": "2026-12-27T19:38:35+0000",
+      "description": "AKV Nuditaranga 2026 v2.3.46: Opened Student & Volunteer Registration from HeroSection and RegisterPage while keeping fest competition registration closed; Removed all default events (AKV-NT-01..AKV-NT-11) from Event Configuration & Capacity and safely cleaned up unreferenced default event rows; Added persistent localStorage + backend fast_cache caching with automatic invalidation for volunteer counts, volunteer list, and attendance list; Added smooth continuous 0-to-real-number AnimatedCounter animations across SuperAdmin overview and attendance metrics; Added AnthemPlayer floating audio bar and optional external_link support for Major Activities"
+    },
     {
       "version": "2.3.45",
       "released_at": "2026-12-27T16:46:53+0000",

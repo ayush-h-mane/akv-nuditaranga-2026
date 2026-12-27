@@ -95,7 +95,7 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, expire_on_commit=
 Base = declarative_base()
 
 _MIGRATIONS_DONE = False
-CURRENT_SCHEMA_VERSION = 5
+CURRENT_SCHEMA_VERSION = 6
 
 def ensure_schema_migrations(target_engine=None):
     global _MIGRATIONS_DONE
@@ -204,6 +204,8 @@ def ensure_schema_migrations(target_engine=None):
                         conn.exec_driver_sql("ALTER TABLE activities ADD COLUMN desc_kn TEXT DEFAULT ''")
                     if "tag_kn" not in act_cols:
                         conn.exec_driver_sql("ALTER TABLE activities ADD COLUMN tag_kn VARCHAR DEFAULT ''")
+                    if "external_link" not in act_cols:
+                        conn.exec_driver_sql("ALTER TABLE activities ADD COLUMN external_link VARCHAR DEFAULT ''")
 
                 # High performance indexes for SQLite
                 perf_indexes = [

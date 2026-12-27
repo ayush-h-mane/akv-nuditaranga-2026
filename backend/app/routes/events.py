@@ -27,118 +27,21 @@ def get_events(
         if cached is not None:
             return cached
 
-    # Self-healing: ensure all initial events (specifically Reel Contest AKV-NT-REEL) exist and remain active in database
-    try:
-        from ..seed import INITIAL_EVENTS
-        existing_eids = {e[0].upper() for e in db.query(Event.id).all() if e[0]}
-        existing_titles = {e[0].lower() for e in db.query(Event.title_en).all() if e[0]}
-        needs_commit = False
-
-        for init_ev in INITIAL_EVENTS:
-            eid = init_ev.get("id", "").upper()
-            title = init_ev.get("title_en", "").lower()
-            if eid not in existing_eids and title not in existing_titles:
-                # Purge any stale EVENT_DELETED markers in AuditLog for official initial events
-                db.query(AuditLog).filter(
-                    AuditLog.action == "EVENT_DELETED",
-                    AuditLog.target_type == "EVENT",
-                    func.upper(AuditLog.target_id) == eid
-                ).delete(synchronize_session=False)
-
-                db.add(Event(**init_ev))
-                existing_eids.add(eid)
-                existing_titles.add(title)
-                needs_commit = True
-            else:
-                # Ensure existing initial event is closed for new registrations
-                ev_record = db.query(Event).filter(
-                    (func.upper(Event.id) == eid) | (func.lower(Event.title_en) == title)
-                ).first()
-                if ev_record and ev_record.is_active:
-                    ev_record.is_active = False
-                    needs_commit = True
-
-        # Deduplication & Registration Migration for Repeated Competitions
-        migration_map = {
-            "AKV-NT-MEHENDI": "AKV-NT-10",
-            "AKV-NT-PAINT": "AKV-NT-11",
-            "AKV-NT-RANGOLI": "AKV-NT-12",
-            "AKV-NT-SKETCH": "AKV-NT-17",
-        }
-        from sqlalchemy import text
-        for backend_eid, portal_eid in migration_map.items():
-            dup_ev = db.query(Event).filter(func.upper(Event.id) == backend_eid).first()
-            if dup_ev:
-                # Migrate any registrations to the portal event
-                db.execute(text(
-                    f"UPDATE registrations SET event_id = '{portal_eid}' WHERE UPPER(event_id) = '{backend_eid}'"
-                ))
-                # Delete duplicate backend event so it never repeats
-                db.delete(dup_ev)
-                needs_commit = True
-
-        # All competitions are now officially closed for new registrations
-        OPEN_EVENT_IDS = []
-        CLOSED_EVENT_IDS = [
-            "AKV-NT-REEL", "AKV-NT-09", "AKV-NT-10", "AKV-NT-11",
-            "AKV-NT-12", "AKV-NT-17", "AKV-NT-PAINT", "AKV-NT-SKETCH"
-        ]
-        title_mapping = {
-            "AKV-NT-10": ("Mehendi Competition", "ಮೆಹಂದಿ ಸ್ಪರ್ಧೆ (Mehendi)"),
-            "AKV-NT-11": ("Painting Competition", "ಚಿತ್ರಕಲೆ ಸ್ಪರ್ಧೆ (Painting)"),
-            "AKV-NT-12": ("Rangoli Competition", "ರಂಗೋಲಿ ಸ್ಪರ್ಧೆ (Rangoli)"),
-            "AKV-NT-17": ("Sketching Competition", "ಸ್ಕೆಚಿಂಗ್ ಸ್ಪರ್ಧೆ (Sketching)"),
-        }
-        for eid in CLOSED_EVENT_IDS:
-            ev = db.query(Event).filter(func.upper(Event.id) == eid).first()
-            if ev:
-                if ev.is_active:
-                    ev.is_active = False
-                    needs_commit = True
-                if eid in title_mapping:
-                    t_en, t_kn = title_mapping[eid]
-                    if ev.title_en != t_en:
-                        ev.title_en = t_en
-                        ev.title_kn = t_kn
-                        needs_commit = True
-                if eid == "AKV-NT-REEL":
-                    if ev.category != "social_media":
-                        ev.category = "social_media"
-                        ev.category_kn = "ಸೋಷಿಯಲ್ ಮೀಡಿಯಾ"
-                        needs_commit = True
-                elif eid in ["AKV-NT-10", "AKV-NT-12"]:
-                    if ev.category != "fine_arts":
-                        ev.category = "fine_arts"
-                        ev.category_kn = "ಲಲಿತಕಲೆ"
-                        needs_commit = True
-                reg_cnt = db.execute(text(f"SELECT COUNT(*) FROM registrations WHERE UPPER(event_id) = '{eid}'")).scalar() or 0
-                if ev.registered_count != reg_cnt:
-                    ev.registered_count = reg_cnt
-                    needs_commit = True
-
-        # Ensure all events in the database are marked closed
-        other_active_events = db.query(Event).filter(Event.is_active == True).all()
-        for other_ev in other_active_events:
-            other_ev.is_active = False
-            needs_commit = True
-
-        # Safety migration: If any reel registrations were submitted to AKV-NT-11, migrate to AKV-NT-REEL
+    # One-time safe cleanup of unreferenced default events (AKV-NT-01..AKV-NT-11)
+    if not fast_cache.get("_default_events_cleaned"):
         try:
-            db.execute(text(
-                "UPDATE registrations SET event_id = 'AKV-NT-REEL' "
-                "WHERE LOWER(event_id) = 'akv-nt-11' AND instagram_username IS NOT NULL AND instagram_username != ''"
-            ))
-            needs_commit = True
+            default_ids = [f"AKV-NT-{i:02d}" for i in range(1, 12)]
+            reg_event_ids = {r[0] for r in db.query(Registration.event_id).distinct().all() if r[0]}
+            to_delete = [eid for eid in default_ids if eid not in reg_event_ids]
+            if to_delete:
+                db.query(Event).filter(Event.id.in_(to_delete)).delete(synchronize_session=False)
+                db.commit()
+                fast_cache.delete_prefix("events_")
+            fast_cache.set("_default_events_cleaned", True, ttl_seconds=86400)
         except Exception:
-            pass
+            db.rollback()
 
-        if needs_commit:
-            db.commit()
-            fast_cache.delete_prefix("events_")
-    except Exception:
-        db.rollback()
-
-    query = db.query(Event).filter(Event.id != "AKV-NT-11")
+    query = db.query(Event)
     if active_only:
         query = query.filter(Event.is_active == True)
     if norm_cat != "all":

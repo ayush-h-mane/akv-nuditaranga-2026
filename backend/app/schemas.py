@@ -252,6 +252,7 @@ class ActivityBase(BaseModel):
     tag_en: Optional[str] = ""
     tag_kn: Optional[str] = ""
     icon: Optional[str] = ""
+    external_link: Optional[str] = ""
     is_active: bool = True
 
 class ActivityCreate(BaseModel):
@@ -268,6 +269,8 @@ class ActivityCreate(BaseModel):
     tag_en: Optional[str] = ""
     tag_kn: Optional[str] = ""
     icon: Optional[str] = ""
+    external_link: Optional[str] = ""
+    link: Optional[str] = None
     is_active: bool = True
 
     @field_validator("image", "image_url", mode="before")
@@ -285,6 +288,8 @@ class ActivityCreate(BaseModel):
                 data["desc_en"] = data["description"]
             if not data.get("image") and data.get("image_url"):
                 data["image"] = data["image_url"]
+            if not data.get("external_link") and data.get("link"):
+                data["external_link"] = data["link"]
             if not data.get("title_en"):
                 data["title_en"] = "Major AKV Activity"
             if not data.get("desc_en"):
@@ -307,6 +312,8 @@ class ActivityUpdate(BaseModel):
     tag_en: Optional[str] = None
     tag_kn: Optional[str] = None
     icon: Optional[str] = None
+    external_link: Optional[str] = None
+    link: Optional[str] = None
     is_active: Optional[bool] = None
 
     @field_validator("image", "image_url", mode="before")
