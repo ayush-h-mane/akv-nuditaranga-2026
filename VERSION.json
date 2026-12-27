@@ -1,14 +1,14 @@
 {
-  "production_version": "2.3.40",
-  "staged_version": "2.3.41",
-  "status": "STAGED_DEVELOPMENT",
-  "pending_changes": [
-    "Event Ended Lifecycle: Added bilingual 'Nuditaranga 2026 Has Officially Ended' banner and closed registrations notice while preserving all existing database records and portals",
-    "Community Photo Gallery & Slideshow: Added main-page interactive slideshow with optimistic likes, skeleton loaders, lazy loading, and dedicated /gallery portal with WebP conversion, debounced search, pagination, and Superadmin/Developer edit & delete moderation",
-    "Security, Performance & Observability: Added SecurityHeaders, RateLimit, Idempotency-Key, Brotli compression, HttpOnly cookie auth, Redis cache with in-memory fallback, CircuitBreaker, BackgroundJobQueue, structured JSON logging, OpenTelemetry tracing, and /api/metrics p95 latency endpoint",
-    "Infrastructure & Reliability: Added Nginx load balancer, Docker Compose horizontal scaling, automated DB backup script & GitHub Actions workflow, automated post-deploy rollback workflow, and pytest integration suite"
-  ],
+  "production_version": "2.3.41",
+  "staged_version": "2.3.42",
+  "status": "DEPLOYED_TO_PRODUCTION",
+  "pending_changes": [],
   "history": [
+    {
+      "version": "2.3.41",
+      "released_at": "2026-12-27T13:44:20+0000",
+      "description": "AKV Nuditaranga 2026 v2.3.41: Event Ended Lifecycle: Added bilingual 'Nuditaranga 2026 Has Officially Ended' banner and closed registrations notice while preserving all existing database records and portals; Community Photo Gallery & Slideshow: Added main-page interactive slideshow with optimistic likes, skeleton loaders, lazy loading, and dedicated /gallery portal with WebP conversion, debounced search, pagination, and Superadmin/Developer edit & delete moderation; Security, Performance & Observability: Added SecurityHeaders, RateLimit, Idempotency-Key, Brotli compression, HttpOnly cookie auth, Redis cache with in-memory fallback, CircuitBreaker, BackgroundJobQueue, structured JSON logging, OpenTelemetry tracing, and /api/metrics p95 latency endpoint; Infrastructure & Reliability: Added Nginx load balancer, Docker Compose horizontal scaling, automated DB backup script & GitHub Actions workflow, automated post-deploy rollback workflow, and pytest integration suite"
+    },
     {
       "version": "2.3.40",
       "released_at": "2026-10-24T11:29:25+0530",
