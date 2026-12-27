@@ -2,7 +2,9 @@
   "production_version": "2.3.53",
   "staged_version": "2.3.54",
   "status": "STAGED_DEVELOPMENT",
-  "pending_changes": [],
+  "pending_changes": [
+    "Enabled PostgreSQL Row Level Security (RLS) for public.upcoming_events and public.contact_messages in database.py (schema v7) and contact.py"
+  ],
   "history": [
     {
       "version": "2.3.53",

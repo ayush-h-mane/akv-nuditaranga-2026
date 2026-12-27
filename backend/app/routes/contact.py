@@ -3,6 +3,7 @@ from html import escape
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, EmailStr, Field, field_validator
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from ..auth_deps import require_superadmin
@@ -58,7 +59,13 @@ def send_contact_message(payload: ContactMessageRequest, db: Session = Depends(g
         f"Email: {sender_email}\nSubject: {payload.subject}\n\n{payload.message}"
     )
 
-    ContactMessage.__table__.create(bind=db.get_bind(), checkfirst=True)
+    bind = db.get_bind()
+    ContactMessage.__table__.create(bind=bind, checkfirst=True)
+    if bind.dialect.name == "postgresql":
+        try:
+            db.execute(text("ALTER TABLE IF EXISTS public.contact_messages ENABLE ROW LEVEL SECURITY"))
+        except Exception:
+            pass
 
     record = ContactMessage(
         name=payload.name,
