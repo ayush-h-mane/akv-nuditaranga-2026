@@ -52,7 +52,7 @@ const FALLBACK_UPCOMING = [
     id: "fallback-nuditaranga-2027",
     title: "Nuditaranga - 2027",
     title_kn: "ನುಡಿತರಂಗ - ೨೦೨೭",
-    description: "Loading very fast with a huge heritage.....",
+    description: "Brewing a grand wave of Kannada pride, culture & celebration — loading soon!",
     info: "",
     event_date: "",
     external_link: "",

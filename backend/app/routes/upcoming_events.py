@@ -52,7 +52,7 @@ INITIAL_UPCOMING_EVENTS = [
         "slug": "nuditaranga-2027",
         "title": "Nuditaranga - 2027",
         "title_kn": "ನುಡಿತರಂಗ - ೨೦೨೭",
-        "description": "Loading very fast with a huge heritage.....",
+        "description": "Brewing a grand wave of Kannada pride, culture & celebration — loading soon!",
         "info": "",
         "event_date": "",
         "external_link": "",
@@ -113,12 +113,16 @@ def _ensure_upcoming_events_ready(db: Session) -> None:
             UpcomingEvent.__table__.create(bind=db.bind, checkfirst=True)
 
         existing_slugs = {r[0] for r in db.query(UpcomingEvent.slug).all()}
-        added = False
+        changed = False
         for item in INITIAL_UPCOMING_EVENTS:
             if item["slug"] not in existing_slugs:
                 db.add(UpcomingEvent(**item))
-                added = True
-        if added:
+                changed = True
+        nt27 = db.query(UpcomingEvent).filter(UpcomingEvent.slug == "nuditaranga-2027").first()
+        if nt27 and nt27.description == "Loading very fast with a huge heritage.....":
+            nt27.description = "Brewing a grand wave of Kannada pride, culture & celebration — loading soon!"
+            changed = True
+        if changed:
             db.commit()
             fast_cache.delete("upcoming_events_all")
         _UPCOMING_READY = True
