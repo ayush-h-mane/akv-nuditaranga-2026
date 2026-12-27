@@ -95,7 +95,7 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, expire_on_commit=
 Base = declarative_base()
 
 _MIGRATIONS_DONE = False
-CURRENT_SCHEMA_VERSION = 10
+CURRENT_SCHEMA_VERSION = 5
 
 def ensure_schema_migrations(target_engine=None):
     global _MIGRATIONS_DONE
@@ -181,8 +181,17 @@ def ensure_schema_migrations(target_engine=None):
 
                 # 4. gallery_items table
                 gallery_cols = [c[1] for c in conn.exec_driver_sql("PRAGMA table_info(gallery_items)").fetchall()]
-                if gallery_cols and "event_date" not in gallery_cols:
-                    conn.exec_driver_sql("ALTER TABLE gallery_items ADD COLUMN event_date VARCHAR")
+                if gallery_cols:
+                    if "event_date" not in gallery_cols:
+                        conn.exec_driver_sql("ALTER TABLE gallery_items ADD COLUMN event_date VARCHAR")
+                    if "uploaded_by_id" not in gallery_cols:
+                        conn.exec_driver_sql("ALTER TABLE gallery_items ADD COLUMN uploaded_by_id INTEGER")
+                    if "uploaded_by_name" not in gallery_cols:
+                        conn.exec_driver_sql("ALTER TABLE gallery_items ADD COLUMN uploaded_by_name VARCHAR DEFAULT 'AKV Member'")
+                    if "uploaded_by_role" not in gallery_cols:
+                        conn.exec_driver_sql("ALTER TABLE gallery_items ADD COLUMN uploaded_by_role VARCHAR DEFAULT 'USER'")
+                    if "likes_count" not in gallery_cols:
+                        conn.exec_driver_sql("ALTER TABLE gallery_items ADD COLUMN likes_count INTEGER DEFAULT 0")
 
                 # 5. activities table
                 act_cols = [c[1] for c in conn.exec_driver_sql("PRAGMA table_info(activities)").fetchall()]
@@ -372,6 +381,10 @@ def ensure_schema_migrations(target_engine=None):
                 add_pg_col("admins", "admin_type", "VARCHAR DEFAULT 'WORKING_COMMITTEE'")
                 add_pg_col("admins", "faculty_id", "VARCHAR")
                 add_pg_col("gallery_items", "event_date", "VARCHAR")
+                add_pg_col("gallery_items", "uploaded_by_id", "INTEGER")
+                add_pg_col("gallery_items", "uploaded_by_name", "VARCHAR DEFAULT 'AKV Member'")
+                add_pg_col("gallery_items", "uploaded_by_role", "VARCHAR DEFAULT 'USER'")
+                add_pg_col("gallery_items", "likes_count", "INTEGER DEFAULT 0")
                 add_pg_col("activities", "activity_date", "VARCHAR")
                 add_pg_col("activities", "title_kn", "VARCHAR DEFAULT ''")
                 add_pg_col("activities", "desc_kn", "TEXT DEFAULT ''")

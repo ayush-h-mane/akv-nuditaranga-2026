@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session, joinedload, load_only
 from sqlalchemy import func, or_
 
+from ..config import settings
 from ..database import get_db
 from ..models import User, Event, Registration, VolunteerAttendance, WorkingCommitteeAttendance, AttendanceRecord, AuditLog
 from ..schemas import TeamMemberSchema
@@ -348,10 +349,14 @@ def student_register_event(
     Profile details (Name, AUID, Email, Phone, Dept, etc.) are automatically 
     populated from the student's authenticated account without redundant input.
     """
-    raise HTTPException(
-        status_code=400,
-        detail="Registrations Closed: All event and competition registrations for AKV Nuditaranga 2026 are officially closed."
-    )
+    if settings.EVENT_ENDED:
+        raise HTTPException(
+            status_code=403,
+            detail=settings.EVENT_ENDED_MESSAGE_EN,
+        )
+
+    # 1. Event verification
+    event = db.query(Event).filter(Event.id == payload.event_id).first()
     if not event:
         event = Event(
             id=payload.event_id,

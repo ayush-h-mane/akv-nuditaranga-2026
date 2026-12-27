@@ -1,0 +1,41 @@
+name: Post-Deploy Health Check & Automated Rollback
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  verify-and-rollback:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Wait for Vercel deployment & check /api/health
+        env:
+          PROD_URL: ${{ vars.PRODUCTION_HEALTH_URL || 'https://akv.acharyahabba.com/api/health' }}
+        run: |
+          sleep 30
+          for i in 1 2 3 4 5; do
+            if curl -sf "$PROD_URL" | grep -q '"status":"healthy"'; then
+              echo "Production health check passed!"
+              exit 0
+            fi
+            echo "Attempt $i failed, retrying in 10s..."
+            sleep 10
+          done
+          echo "Production health check failed! Triggering automated rollback..."
+          exit 1
+
+      - name: Automated Rollback on Failure
+        if: failure()
+        run: |
+          git config user.name "akv-rollback-bot"
+          git config user.email "akv@acharya.ac.in"
+          git revert --no-edit HEAD
+          git push origin main

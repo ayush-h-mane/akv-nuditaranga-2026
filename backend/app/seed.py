@@ -92,6 +92,8 @@ INITIAL_REELS = [
     }
 ]
 
+INITIAL_GALLERY = []
+
 _SEEDING_DONE = False
 
 def seed_database():

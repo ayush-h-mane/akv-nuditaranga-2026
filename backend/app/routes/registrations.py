@@ -4,6 +4,7 @@ from typing import List, Optional
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from sqlalchemy.orm import Session, defer
 from sqlalchemy import func
+from ..config import settings
 from ..database import get_db
 from ..models import Registration, Event
 from ..schemas import RegistrationCreate, RegistrationOut
@@ -45,10 +46,14 @@ def register_participant(
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db)
 ):
-    raise HTTPException(
-        status_code=400,
-        detail="Registrations Closed: All event and competition registrations for AKV Nuditaranga 2026 are officially closed."
-    )
+    if settings.EVENT_ENDED:
+        raise HTTPException(
+            status_code=403,
+            detail=settings.EVENT_ENDED_MESSAGE_EN,
+        )
+
+    # 1. Check Event Existence
+    event = db.query(Event).filter(Event.id == reg_data.event_id).first()
     if not event:
         event = Event(
             id=reg_data.event_id,

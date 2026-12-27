@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { Instagram } from "../components/InstagramIcon";
 import { isReelContestEvent } from "../config/eventsData";
+import { EVENT_ENDED_CONFIG } from "../config/maintenanceConfig";
 
 export const RegisterPage = ({ 
   selectedEventId, 
@@ -37,8 +38,42 @@ export const RegisterPage = ({
   const { lang, t } = useLanguage();
   const { user } = useAuth();
   const { showError, showWarning } = useModalAlert();
-  const effectiveEventId = selectedEventId || (typeof window !== "undefined" ? sessionStorage.getItem("akv_pending_event_id") : "") || "";
-  const [currentStep, setCurrentStep] = useState(() => (effectiveEventId ? 2 : 1));
+
+  if (EVENT_ENDED_CONFIG.enabled) {
+    return (
+      <div className="min-h-[80vh] bg-stone-50 flex items-center justify-center px-4 py-16">
+        <div className="max-w-xl w-full bg-white rounded-3xl border border-stone-200 shadow-xl p-8 text-center space-y-5">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200">
+            <Sparkles className="w-3.5 h-3.5" />
+            {lang === "kn" ? EVENT_ENDED_CONFIG.badgeKn : EVENT_ENDED_CONFIG.badgeEn}
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-900 font-display">
+            {lang === "kn" ? EVENT_ENDED_CONFIG.titleKn : EVENT_ENDED_CONFIG.titleEn}
+          </h1>
+          <p className="text-sm text-stone-600 leading-relaxed">
+            {lang === "kn" ? EVENT_ENDED_CONFIG.messageKn : EVENT_ENDED_CONFIG.messageEn}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => setCurrentView("/gallery")}
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-kar-red to-red-600 text-white text-xs sm:text-sm font-bold shadow-md hover:brightness-110 cursor-pointer"
+            >
+              {lang === "kn" ? "ಸಮುದಾಯ ಚಿತ್ರಶಾಲೆ ನೋಡಿ" : "Explore Community Gallery"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setCurrentView("/")}
+              className="px-5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs sm:text-sm font-bold cursor-pointer"
+            >
+              {lang === "kn" ? "ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ" : "Return Home"}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  const [currentStep, setCurrentStep] = useState(1);
   const [events, setEvents] = useState(() => api.getCachedEvents());
   const [loadingEvents, setLoadingEvents] = useState(() => !api.hasCachedEvents());
   const [submitting, setSubmitting] = useState(false);

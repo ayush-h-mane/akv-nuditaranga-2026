@@ -1,16 +1,33 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useLanguage } from "../context/LanguageContext";
+import { useAuth } from "../context/AuthContext";
 import { api } from "../services/api";
 import { useHistoryModal } from "../utils/useHistoryModal";
-import { X, ZoomIn, Image as ImageIcon } from "lucide-react";
 import { optimizePublicSupabaseImageUrl } from "../utils/imageUrl";
+import { GallerySlideshowSkeleton } from "../components/SkeletonLoader";
+import {
+  X,
+  ZoomIn,
+  Image as ImageIcon,
+  ChevronLeft,
+  ChevronRight,
+  Heart,
+  Upload,
+  Grid,
+  Pause,
+  Play,
+} from "lucide-react";
 
-export const GallerySection = () => {
+export const GallerySection = ({ onOpenGalleryPage }) => {
   const { lang, t } = useLanguage();
+  const { user } = useAuth();
   const [selectedImage, setSelectedImage] = useState(null);
   const [gallery, setGallery] = useState(() => api.getCachedGallery());
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(() => api.getCachedGallery().length === 0);
+  const [slideIndex, setSlideIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [likedIds, setLikedIds] = useState(() => new Set());
 
   useHistoryModal(Boolean(selectedImage), () => setSelectedImage(null));
 
@@ -20,21 +37,93 @@ export const GallerySection = () => {
 
   const loadGallery = async () => {
     try {
-      const data = await api.getGallery();
-      if (data && Array.isArray(data) && data.length > 0) {
+      const data = await api.getGallery("all", true);
+      if (data && Array.isArray(data)) {
         setGallery(data);
       }
     } catch (err) {
       console.warn("Failed to load gallery items:", err);
+    } finally {
+      setLoading(false);
     }
   };
+
+  const slides = gallery.slice(0, 10);
+
+  const nextSlide = useCallback(() => {
+    if (slides.length === 0) return;
+    setSlideIndex((prev) => (prev + 1) % slides.length);
+  }, [slides.length]);
+
+  const prevSlide = useCallback(() => {
+    if (slides.length === 0) return;
+    setSlideIndex((prev) => (prev - 1 + slides.length) % slides.length);
+  }, [slides.length]);
+
+  useEffect(() => {
+    if (slides.length <= 1 || isPaused) return undefined;
+    const timer = setInterval(nextSlide, 4500);
+    return () => clearInterval(timer);
+  }, [slides.length, isPaused, nextSlide]);
+
+  useEffect(() => {
+    if (slideIndex >= slides.length && slides.length > 0) {
+      setSlideIndex(0);
+    }
+  }, [slides.length, slideIndex]);
+
+  // Optimistic UI like handler with rollback on error
+  const handleOptimisticLike = async (e, photo) => {
+    e.stopPropagation();
+    if (!photo?.id) return;
+    const alreadyLiked = likedIds.has(photo.id);
+    if (alreadyLiked) return;
+
+    setLikedIds((prev) => new Set(prev).add(photo.id));
+    setGallery((prev) =>
+      prev.map((item) =>
+        item.id === photo.id
+          ? { ...item, likes_count: (item.likes_count || 0) + 1 }
+          : item
+      )
+    );
+    if (selectedImage?.id === photo.id) {
+      setSelectedImage((prev) =>
+        prev ? { ...prev, likes_count: (prev.likes_count || 0) + 1 } : prev
+      );
+    }
+
+    try {
+      const updated = await api.likeGalleryItem(photo.id);
+      setGallery((prev) =>
+        prev.map((item) =>
+          item.id === photo.id ? { ...item, likes_count: updated.likes_count } : item
+        )
+      );
+    } catch {
+      // Rollback optimistic update on failure
+      setLikedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(photo.id);
+        return next;
+      });
+      setGallery((prev) =>
+        prev.map((item) =>
+          item.id === photo.id
+            ? { ...item, likes_count: Math.max(0, (item.likes_count || 1) - 1) }
+            : item
+        )
+      );
+    }
+  };
+
+  const activeSlide = slides[slideIndex] || null;
 
   return (
     <section id="gallery" className="py-20 bg-stone-50 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12">
+        <div className="text-center max-w-3xl mx-auto mb-10">
           <span className="px-3.5 py-1 rounded-full text-xs font-bold bg-red-50 text-kar-red border border-red-200 uppercase tracking-wider">
             {t("gallery.badge")}
           </span>
@@ -44,172 +133,294 @@ export const GallerySection = () => {
           <p className="text-xs sm:text-sm text-stone-600 font-kannada">
             {t("gallery.subheading")}
           </p>
+
+          {/* Action Buttons: Upload & See All */}
+          {onOpenGalleryPage && (
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={onOpenGalleryPage}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-kar-red to-red-600 text-white text-xs sm:text-sm font-bold shadow-md hover:brightness-110 transition-all cursor-pointer"
+              >
+                <Upload className="w-4 h-4" />
+                <span>
+                  {user
+                    ? lang === "kn"
+                      ? "ನಿಮ್ಮ ಫೋಟೋ ಸೇರಿಸಿ"
+                      : "Add Your Photo"
+                    : lang === "kn"
+                    ? "ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ"
+                    : "Upload Memories"}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenGalleryPage}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer"
+              >
+                <Grid className="w-4 h-4 text-kar-red" />
+                <span>
+                  {lang === "kn"
+                    ? `ಎಲ್ಲಾ ಫೋಟೋಗಳನ್ನು ನೋಡಿ (${gallery.length})`
+                    : `See All Photos (${gallery.length})`}
+                </span>
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* Gallery Display */}
-        {gallery.length > 0 ? (
-          <>
-            {/* Mobile View: Side-side sweeping carousel (frees vertical space) */}
-            <div className="block sm:hidden">
-              <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-4 px-1 -mx-4 px-4 no-scrollbar">
-                {gallery.map((photo) => {
-                  const title = lang === "kn" ? (photo.title_kn || photo.titleKn || photo.title_en) : (photo.title_en || photo.titleEn);
-                  const desc = lang === "kn" ? (photo.desc_kn || photo.descKn || photo.desc_en) : (photo.desc_en || photo.descEn);
+        {/* Loading Skeleton */}
+        {loading ? (
+          <GallerySlideshowSkeleton />
+        ) : slides.length > 0 && activeSlide ? (
+          <div className="space-y-8">
+            {/* Main Interactive Slideshow */}
+            <div
+              className="relative rounded-3xl overflow-hidden shadow-xl border border-stone-200 bg-stone-950 aspect-[16/9] max-h-[480px] w-full group"
+              onMouseEnter={() => setIsPaused(true)}
+              onMouseLeave={() => setIsPaused(false)}
+            >
+              <img
+                key={activeSlide.id}
+                src={optimizePublicSupabaseImageUrl(
+                  activeSlide.image || activeSlide.image_url,
+                  1200,
+                  80
+                )}
+                alt={
+                  lang === "kn"
+                    ? activeSlide.title_kn || activeSlide.title_en
+                    : activeSlide.title_en
+                }
+                className="w-full h-full object-cover transition-opacity duration-500 cursor-pointer"
+                loading="lazy"
+                decoding="async"
+                onClick={() => setSelectedImage(activeSlide)}
+              />
 
-                  return (
-                    <div
-                      key={photo.id}
-                      onClick={() => setSelectedImage(photo)}
-                      className="group relative w-60 h-40 shrink-0 snap-center rounded-2xl overflow-hidden shadow-md cursor-pointer border border-stone-200/90 bg-stone-900 active:scale-[0.98] transition-transform"
-                    >
-                      <img
-                        src={optimizePublicSupabaseImageUrl(photo.image || photo.image_url, 900, 75)}
-                        alt={title}
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                        decoding="async"
-                      />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
 
-                      {/* Gradient overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-
-                      {/* Tap to view badge */}
-                      <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-xs text-[10px] font-bold text-amber-300">
-                        {lang === "kn" ? "ವಿವರ ವೀಕ್ಷಿಸಿ" : "Tap for Details"}
-                      </div>
-
-                      {/* Event Name & Description */}
-                      <div className="absolute bottom-2.5 left-2.5 right-2.5 text-white">
-                        <h4 className="text-xs font-bold font-display leading-tight line-clamp-1 mb-0.5">
-                          {title}
-                        </h4>
-                        {desc && (
-                          <p className="text-[10px] text-stone-300 font-kannada line-clamp-1">
-                            {desc}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
+              {/* Top Controls */}
+              <div className="absolute top-4 right-4 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsPaused((p) => !p)}
+                  className="p-2 rounded-full bg-black/55 hover:bg-black/80 text-white backdrop-blur-md transition-colors cursor-pointer"
+                  aria-label={isPaused ? "Play slideshow" : "Pause slideshow"}
+                >
+                  {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedImage(activeSlide)}
+                  className="p-2 rounded-full bg-black/55 hover:bg-black/80 text-white backdrop-blur-md transition-colors cursor-pointer"
+                  aria-label="Zoom image"
+                >
+                  <ZoomIn className="w-4 h-4" />
+                </button>
               </div>
-              <p className="text-center text-[11px] font-bold text-stone-600 mt-1">
-                {lang === "kn" ? "← ಎಡ-ಬಲಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ ವಿವರ ನೋಡಿ →" : "← Swipe sideways to view images & tap for details →"}
-              </p>
-            </div>
 
-            {/* Laptop/Desktop View: Unchanged standard 3-column grid */}
-            <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {gallery.map((photo) => {
-                const title = lang === "kn" ? (photo.title_kn || photo.titleKn || photo.title_en) : (photo.title_en || photo.titleEn);
-                const desc = lang === "kn" ? (photo.desc_kn || photo.descKn || photo.desc_en) : (photo.desc_en || photo.descEn);
-
-                return (
-                  <div
-                    key={photo.id}
-                    onClick={() => setSelectedImage(photo)}
-                    className="group relative h-64 rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-300 cursor-pointer border border-stone-200/80 bg-stone-900"
+              {/* Prev / Next Arrows */}
+              {slides.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={prevSlide}
+                    className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/55 hover:bg-black/85 text-white backdrop-blur-md transition-all cursor-pointer"
+                    aria-label="Previous slide"
                   >
-                    <img
-                      src={optimizePublicSupabaseImageUrl(photo.image || photo.image_url, 900, 75)}
-                      alt={title}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 opacity-90 group-hover:opacity-100"
-                      loading="lazy"
-                      decoding="async"
-                    />
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={nextSlide}
+                    className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/55 hover:bg-black/85 text-white backdrop-blur-md transition-all cursor-pointer"
+                    aria-label="Next slide"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </>
+              )}
 
-                    {/* Gradient overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 group-hover:opacity-95 transition-opacity" />
-
-                    {/* Zoom Icon */}
-                    <div className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transform group-hover:scale-100 scale-75 transition-all">
-                      <ZoomIn className="w-4 h-4" />
-                    </div>
-
-                    {/* Event Name & Description only */}
-                    <div className="absolute bottom-4 left-4 right-4 text-white">
-                      <h4 className="text-base font-bold font-display leading-tight mb-1">
-                        {title}
-                      </h4>
-                      {desc && (
-                        <p className="text-xs text-stone-300 font-kannada line-clamp-2">
-                          {desc}
-                        </p>
-                      )}
-                    </div>
+              {/* Bottom Caption & Optimistic Like */}
+              <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 flex items-end justify-between gap-4 text-white">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-300/30">
+                      {activeSlide.uploaded_by_name || "AKV Member"}
+                    </span>
+                    <span className="text-[11px] text-stone-300">
+                      {slideIndex + 1} / {slides.length}
+                    </span>
                   </div>
-                );
-              })}
+                  <h3 className="text-base sm:text-2xl font-bold font-display truncate">
+                    {lang === "kn"
+                      ? activeSlide.title_kn || activeSlide.title_en
+                      : activeSlide.title_en}
+                  </h3>
+                  {(activeSlide.desc_en || activeSlide.desc_kn) && (
+                    <p className="text-xs sm:text-sm text-stone-300 font-kannada line-clamp-1 mt-0.5">
+                      {lang === "kn"
+                        ? activeSlide.desc_kn || activeSlide.desc_en
+                        : activeSlide.desc_en}
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={(e) => handleOptimisticLike(e, activeSlide)}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold backdrop-blur-md transition-all cursor-pointer shrink-0 ${
+                    likedIds.has(activeSlide.id)
+                      ? "bg-kar-red text-white"
+                      : "bg-black/60 hover:bg-black/80 text-white"
+                  }`}
+                >
+                  <Heart
+                    className={`w-4 h-4 ${likedIds.has(activeSlide.id) ? "fill-white" : ""}`}
+                  />
+                  <span>{activeSlide.likes_count || 0}</span>
+                </button>
+              </div>
             </div>
-          </>
+
+            {/* Slide Indicators */}
+            {slides.length > 1 && (
+              <div className="flex items-center justify-center gap-2 flex-wrap">
+                {slides.map((s, idx) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setSlideIndex(idx)}
+                    aria-label={`Go to slide ${idx + 1}`}
+                    className={`h-2 rounded-full transition-all cursor-pointer ${
+                      idx === slideIndex ? "w-8 bg-kar-red" : "w-2 bg-stone-300 hover:bg-stone-400"
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+
+            {/* Preview Thumbnail Strip (6 latest) */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              {gallery.slice(0, 6).map((photo, idx) => (
+                <div
+                  key={photo.id}
+                  onClick={() => {
+                    if (idx < slides.length) setSlideIndex(idx);
+                    else setSelectedImage(photo);
+                  }}
+                  className={`relative aspect-[4/3] rounded-2xl overflow-hidden cursor-pointer border-2 transition-all bg-stone-900 ${
+                    idx === slideIndex
+                      ? "border-kar-red shadow-md scale-[1.02]"
+                      : "border-transparent opacity-80 hover:opacity-100"
+                  }`}
+                >
+                  <img
+                    src={optimizePublicSupabaseImageUrl(photo.image || photo.image_url, 400, 70)}
+                    alt={photo.title_en}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
         ) : (
           <div className="text-center py-16 px-4 bg-white rounded-3xl border border-dashed border-stone-300 max-w-xl mx-auto shadow-sm">
             <ImageIcon className="w-12 h-12 text-stone-300 mx-auto mb-3" />
             <h3 className="text-base font-bold text-stone-800 mb-1">
-              {lang === "kn" ? "ಚಿತ್ರಶಾಲೆಗೆ ಇನ್ನೂ ಫೋಟೋಗಳನ್ನು ಸೇರಿಸಲಾಗಿಲ್ಲ" : "No Photos in the Gallery Yet"}
-            </h3>
-            <p className="text-xs text-stone-500 font-kannada">
               {lang === "kn"
-                ? "ಆಡಳಿತ ಪೋರ್ಟಲ್‌ನಿಂದ ಫೋಟೋಗಳನ್ನು ಸೇರಿಸಿದಾಗ ಅವು ಇಲ್ಲಿ ಪ್ರದರ್ಶನಗೊಳ್ಳುತ್ತವೆ."
-                : "Photos added by the administrator from the Admin portal will appear here."}
+                ? "ಚಿತ್ರಶಾಲೆಗೆ ಇನ್ನೂ ಫೋಟೋಗಳನ್ನು ಸೇರಿಸಲಾಗಿಲ್ಲ"
+                : "No Photos in the Gallery Yet"}
+            </h3>
+            <p className="text-xs text-stone-500 font-kannada mb-4">
+              {lang === "kn"
+                ? "ಸದಸ್ಯರು ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ಫೋಟೋಗಳು ಇಲ್ಲಿ ಸ್ಲೈಡ್‌ಶೋನಲ್ಲಿ ಪ್ರದರ್ಶನಗೊಳ್ಳುತ್ತವೆ."
+                : "Photos uploaded by community members will appear here in the slideshow."}
             </p>
+            {onOpenGalleryPage && (
+              <button
+                type="button"
+                onClick={onOpenGalleryPage}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-kar-red text-white text-xs font-bold hover:brightness-110 transition-all cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>{lang === "kn" ? "ಮೊದಲ ಫೋಟೋ ಸೇರಿಸಿ" : "Upload First Photo"}</span>
+              </button>
+            )}
           </div>
         )}
-
       </div>
 
       {/* Lightbox Modal */}
-      {selectedImage && typeof document !== "undefined" && createPortal(
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md animate-fade-in overflow-y-auto"
-          onClick={() => setSelectedImage(null)}
-        >
+      {selectedImage &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            className="relative w-[92%] sm:w-full max-w-3xl bg-stone-950 rounded-3xl overflow-hidden border border-stone-800 shadow-2xl my-auto max-h-[86dvh] sm:max-h-[92vh] flex flex-col animate-scale-up"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md animate-fade-in overflow-y-auto"
+            onClick={() => setSelectedImage(null)}
           >
-            <button
-              onClick={() => setSelectedImage(null)}
-              className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 p-2 rounded-full bg-black/60 hover:bg-black/90 text-white transition-colors cursor-pointer shadow-md"
-              title={lang === "kn" ? "ಮುಚ್ಚಿ" : "Close"}
+            <div
+              className="relative w-[92%] sm:w-full max-w-3xl bg-stone-950 rounded-3xl overflow-hidden border border-stone-800 shadow-2xl my-auto max-h-[88dvh] flex flex-col"
+              onClick={(e) => e.stopPropagation()}
             >
-              <X className="w-5 h-5" />
-            </button>
+              <button
+                type="button"
+                onClick={() => setSelectedImage(null)}
+                className="absolute top-3 right-3 z-20 p-2 rounded-full bg-black/60 hover:bg-black/90 text-white transition-colors cursor-pointer"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" />
+              </button>
 
-            <div className="bg-black flex items-center justify-center shrink-0 max-h-[38dvh] sm:max-h-[60vh] overflow-hidden">
-              <img
-                src={selectedImage.image}
-                alt={lang === "kn" ? (selectedImage.title_kn || selectedImage.titleKn) : (selectedImage.title_en || selectedImage.titleEn)}
-                className="w-full max-h-[38dvh] sm:max-h-[60vh] object-contain"
-                decoding="async"
-              />
-            </div>
+              <div className="bg-black flex items-center justify-center shrink-0 max-h-[55vh] overflow-hidden">
+                <img
+                  src={selectedImage.image || selectedImage.image_url}
+                  alt={selectedImage.title_en}
+                  className="w-full max-h-[55vh] object-contain"
+                  decoding="async"
+                />
+              </div>
 
-            <div className="p-4 sm:p-6 bg-stone-900 text-white overflow-y-auto overscroll-contain flex-1">
-              <h3 className="text-base sm:text-xl font-bold font-display mb-1.5 sm:mb-2">
-                {lang === "kn" ? (selectedImage.title_kn || selectedImage.titleKn || selectedImage.title_en) : (selectedImage.title_en || selectedImage.titleEn)}
-              </h3>
-              {(selectedImage.desc_en || selectedImage.desc_kn || selectedImage.descEn || selectedImage.descKn) && (
-                <p className="text-xs sm:text-sm text-stone-300 font-kannada leading-relaxed mb-3 sm:mb-4">
-                  {lang === "kn" ? (selectedImage.desc_kn || selectedImage.descKn || selectedImage.desc_en) : (selectedImage.desc_en || selectedImage.descEn)}
-                </p>
-              )}
-              <div className="flex justify-end pt-2 border-t border-stone-800">
-                <button
-                  type="button"
-                  onClick={() => setSelectedImage(null)}
-                  className="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold transition-colors cursor-pointer"
-                >
-                  {lang === "kn" ? "ಮುಚ್ಚಿ" : "Close"}
-                </button>
+              <div className="p-5 bg-stone-900 text-white overflow-y-auto flex-1">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="text-xs font-bold text-amber-300">
+                    {selectedImage.uploaded_by_name || "AKV Member"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={(e) => handleOptimisticLike(e, selectedImage)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-800 hover:bg-kar-red text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    <Heart
+                      className={`w-3.5 h-3.5 ${
+                        likedIds.has(selectedImage.id) ? "fill-white text-white" : ""
+                      }`}
+                    />
+                    <span>{selectedImage.likes_count || 0}</span>
+                  </button>
+                </div>
+                <h3 className="text-lg font-bold font-display mb-1">
+                  {lang === "kn"
+                    ? selectedImage.title_kn || selectedImage.title_en
+                    : selectedImage.title_en}
+                </h3>
+                {(selectedImage.desc_en || selectedImage.desc_kn) && (
+                  <p className="text-xs sm:text-sm text-stone-300 font-kannada leading-relaxed">
+                    {lang === "kn"
+                      ? selectedImage.desc_kn || selectedImage.desc_en
+                      : selectedImage.desc_en}
+                  </p>
+                )}
               </div>
             </div>
-          </div>
-        </div>,
-        document.body
-      )}
+          </div>,
+          document.body
+        )}
     </section>
   );
 };

@@ -1,0 +1,39 @@
+name: Automated Database Backup
+
+on:
+  schedule:
+    - cron: "0 20 * * *" # Daily 01:30 AM IST
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Run database backup
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "DATABASE_URL secret is not configured; skipping remote PG backup."
+            exit 0
+          fi
+          python scripts/backup_db.py --db-url "$DATABASE_URL" --out-dir backups --retain-days 14
+
+      - name: Upload encrypted backup artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: akv-db-backup-${{ github.run_id }}
+          path: backups/*.gz
+          if-no-files-found: ignore
+          retention-days: 14

@@ -50,8 +50,8 @@ const ConfirmationPage = React.lazy(() =>
 const RulesPage = React.lazy(() =>
   import("./pages/RulesPage").then((m) => ({ default: m.RulesPage }))
 );
-const RateReelPage = React.lazy(() =>
-  import("./pages/RateReelPage").then((m) => ({ default: m.RateReelPage }))
+const CommunityGalleryPage = React.lazy(() =>
+  import("./pages/CommunityGalleryPage").then((m) => ({ default: m.CommunityGalleryPage }))
 );
 
 // Direct Sections
@@ -66,6 +66,7 @@ import { api } from "./services/api";
 
 import { ShieldAlert } from "lucide-react";
 import { MaintenancePage } from "./components/MaintenancePage";
+import { EventEndedBanner } from "./components/EventEndedBanner";
 import { isMaintenanceModeActive } from "./config/maintenanceConfig";
 
 /**
@@ -703,6 +704,9 @@ export function AppContent() {
       />
 
       <main className="flex-1" key={route.path}>
+        <div className="pt-16 sm:pt-20">
+          <EventEndedBanner onOpenGallery={() => navigatePath("/gallery")} />
+        </div>
         <div className="animate-page-enter transform-gpu min-h-full">
           {/* Public Home Page */}
           {route.path === "/" && (
@@ -771,9 +775,18 @@ export function AppContent() {
           )}
 
           {route.path === "/gallery" && (
-            <div className="pt-24 min-h-screen">
-              <GallerySection />
-            </div>
+            <React.Suspense fallback={<PortalLoadingFallback message="ಲೋಡ್ ಆಗುತ್ತಿದೆ... Loading Community Gallery..." />}>
+              <CommunityGalleryPage
+                setCurrentView={(v) => navigatePath(v === "home" ? "/" : v)}
+                onOpenAuthTab={(tab) => {
+                  if (tab === "student-register") {
+                    navigatePath("/student", { subMode: "register" });
+                  } else {
+                    navigatePath("/student");
+                  }
+                }}
+              />
+            </React.Suspense>
           )}
 
           {route.path === "/contact" && (

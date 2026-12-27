@@ -3,7 +3,7 @@ import datetime
 import secrets
 from typing import Optional
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, Response, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from sqlalchemy import func
@@ -13,6 +13,23 @@ from .database import get_db, SessionLocal
 from .models import User, Admin
 
 import bcrypt
+
+AUTH_COOKIE_NAME = "akv_access_token"
+
+def set_auth_cookie(response: Response, token: str) -> None:
+    """Persist JWT in an HttpOnly, SameSite=Lax cookie to protect against XSS token theft."""
+    response.set_cookie(
+        key=AUTH_COOKIE_NAME,
+        value=token,
+        httponly=True,
+        secure=settings.COOKIE_SECURE,
+        samesite="lax",
+        max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        path="/",
+    )
+
+def clear_auth_cookie(response: Response) -> None:
+    response.delete_cookie(key=AUTH_COOKIE_NAME, path="/")
 
 # Password Hashing via direct bcrypt (safe across all bcrypt versions and platforms)
 def verify_password(plain_password: str, hashed_password: str) -> bool:
@@ -51,6 +68,7 @@ def decode_access_token(token: str) -> Optional[dict]:
         return None
 
 def get_current_user(
+    request: Request,
     auth: Optional[HTTPAuthorizationCredentials] = Depends(security),
     db: Session = Depends(get_db)
 ) -> User:
@@ -59,10 +77,16 @@ def get_current_user(
         detail="Could not validate credentials or session expired",
         headers={"WWW-Authenticate": "Bearer"},
     )
-    if not auth or not auth.credentials:
+    raw_token = None
+    if auth and auth.credentials:
+        raw_token = auth.credentials
+    elif request.cookies.get(AUTH_COOKIE_NAME):
+        raw_token = request.cookies.get(AUTH_COOKIE_NAME)
+
+    if not raw_token:
         raise credentials_exception
 
-    payload = decode_access_token(auth.credentials)
+    payload = decode_access_token(raw_token)
     if not payload:
         raise credentials_exception
 

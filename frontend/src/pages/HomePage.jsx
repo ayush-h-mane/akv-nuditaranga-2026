@@ -64,7 +64,12 @@ export const HomePage = ({ setCurrentView, setSelectedEventId, onOpenAuthTab }) 
         }}
       />
       <StatsSection />
-      <GallerySection />
+      <GallerySection
+        onOpenGalleryPage={() => {
+          setCurrentView("/gallery");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+      />
       <InstagramSection
         onRegisterReelContest={(eventId) => handleRegisterFromHome(eventId || "AKV-NT-REEL")}
       />
