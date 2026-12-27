@@ -224,3 +224,46 @@ def test_circuit_breaker_and_job_queue():
     results = []
     job_id = job_queue.enqueue("test_task", lambda: results.append("done"))
     assert isinstance(job_id, str) and len(job_id) > 0
+
+
+def test_upcoming_events_seed_and_permissions():
+    student_id, dev_id = _ensure_test_users()
+    student_token = create_access_token({"sub": str(student_id), "role": "PARTICIPANT"})
+    dev_token = create_access_token({"sub": str(dev_id), "role": "DEVELOPER"})
+
+    res = client.get("/api/upcoming-events")
+    assert res.status_code == 200
+    events = res.json()
+    titles = [e["title"] for e in events]
+    assert "Navodaya-2027" in titles
+    assert "Habba-2027" in titles
+    assert "Labours day-2027" in titles
+    habba = next(e for e in events if e["title"] == "Habba-2027")
+    assert habba["external_link"] == "https://acharyahabba.com"
+    assert habba["is_updated"] is False
+
+    # Student cannot edit upcoming event
+    forbidden = client.put(
+        f"/api/upcoming-events/{habba['id']}",
+        headers={"Authorization": f"Bearer {student_token}"},
+        json={"description": "Hacked"},
+    )
+    assert forbidden.status_code == 403
+
+    # Developer / Superadmin / Admin can edit upcoming event
+    ok = client.put(
+        f"/api/upcoming-events/{habba['id']}",
+        headers={"Authorization": f"Bearer {dev_token}"},
+        json={"description": "Annual Techno-Cultural Fest", "event_date": "April 2027"},
+    )
+    assert ok.status_code == 200
+    assert ok.json()["is_updated"] is True
+    assert ok.json()["description"] == "Annual Techno-Cultural Fest"
+
+    # Reset back to un-updated state so initial seed remains clean
+    client.put(
+        f"/api/upcoming-events/{habba['id']}",
+        headers={"Authorization": f"Bearer {dev_token}"},
+        json={"description": "", "info": "", "event_date": ""},
+    )
+

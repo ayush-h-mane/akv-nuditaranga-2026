@@ -3709,6 +3709,50 @@ export const api = {
     return res.json();
   },
 
+  // UPCOMING EVENTS APIs
+  async getUpcomingEvents() {
+    const res = await fetch(`${API_BASE_URL}/upcoming-events`, {
+      credentials: "include",
+    });
+    if (!res.ok) throw new Error("Failed to load upcoming events");
+    return res.json();
+  },
+
+  async createUpcomingEvent(payload) {
+    const res = await fetch(`${API_BASE_URL}/upcoming-events`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Failed to create upcoming event");
+    return data;
+  },
+
+  async updateUpcomingEvent(id, payload) {
+    const res = await fetch(`${API_BASE_URL}/upcoming-events/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Failed to update upcoming event");
+    return data;
+  },
+
+  async deleteUpcomingEvent(id) {
+    const res = await fetch(`${API_BASE_URL}/upcoming-events/${id}`, {
+      method: "DELETE",
+      headers: { ...getAuthHeaders() },
+      credentials: "include",
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Failed to delete upcoming event");
+    return data;
+  },
+
   // REELS & SOCIAL POSTS APIs
   getCachedReels(postType = "all") {
     let list = memCache.get("reels");

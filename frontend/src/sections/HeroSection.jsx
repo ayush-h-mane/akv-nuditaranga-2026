@@ -2,12 +2,10 @@ import React, { useState } from "react";
 import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
 import { siteConfig } from "../config/siteConfig";
-import { CountdownTimer } from "../components/CountdownTimer";
 import { 
   Sparkles, 
   ArrowRight, 
-  BookOpen, 
-  Flame
+  BookOpen
 } from "lucide-react";
 
 export const HeroSection = ({ onExploreNuditaranga, onKnowAbout, onOpenAuthTab, setCurrentView }) => {
@@ -151,16 +149,6 @@ export const HeroSection = ({ onExploreNuditaranga, onKnowAbout, onOpenAuthTab, 
             <BookOpen className="w-5 h-5 text-kar-red" />
             <span>{t("hero.ctaAbout")}</span>
           </button>
-        </div>
-
-        {/* Live Countdown Timer Card */}
-        <div className="relative pt-6 pb-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-amber-900 bg-amber-100/80 mb-4">
-            <Flame className="w-3.5 h-3.5 text-kar-red animate-pulse" />
-            <span>{t("nuditaranga.countdownTitle")}</span>
-          </div>
-
-          <CountdownTimer />
         </div>
 
         {/* Bottom 4 Feature Ribbons */}

@@ -39,6 +39,7 @@ from .routes import (
     developer,
     google_sheets,
     media,
+    upcoming_events,
 )
 
 app = FastAPI(
@@ -135,6 +136,7 @@ app.include_router(contact.router, prefix=settings.API_PREFIX)
 app.include_router(developer.router, prefix=settings.API_PREFIX)
 app.include_router(google_sheets.router, prefix=settings.API_PREFIX)
 app.include_router(media.router, prefix=settings.API_PREFIX)
+app.include_router(upcoming_events.router, prefix=settings.API_PREFIX)
 
 @app.get("/api/health")
 def health_check():
