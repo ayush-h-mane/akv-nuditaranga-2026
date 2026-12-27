@@ -65,8 +65,8 @@ export const HomePage = ({ setCurrentView, setSelectedEventId, onOpenAuthTab }) 
       />
       <StatsSection />
       <GallerySection
-        onOpenGalleryPage={() => {
-          setCurrentView("/gallery");
+        onOpenGalleryPage={(mode = "browse") => {
+          setCurrentView(mode === "upload" ? "/gallery?mode=upload" : "/gallery");
           window.scrollTo({ top: 0, behavior: "smooth" });
         }}
       />

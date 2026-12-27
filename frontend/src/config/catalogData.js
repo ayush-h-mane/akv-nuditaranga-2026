@@ -60,68 +60,7 @@ export const initialActivities = [
   }
 ];
 
-export const initialGallery = [
-  {
-    id: 1,
-    title_en: "Dollu Kunitha Folk Performance",
-    title_kn: "ಡೊಳ್ಳು ಕುಣಿತ ಜಾನಪದ ಪ್ರದರ್ಶನ",
-    desc_en: "Mesmerizing thunderous beats by folk artists across the Acharya campus grounds.",
-    desc_kn: "ಆಚಾರ್ಯ ಆವರಣದಲ್ಲಿ ಜಾನಪದ ಕಲಾವಿದರ ಅದ್ಭುತ ಡೊಳ್ಳು ಕುಣಿತ ಮತ್ತು ಕಹಳೆ ನಾದ.",
-    image: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=800&q=80",
-    event_date: "2026-11-01",
-    category: "Cultural"
-  },
-  {
-    id: 2,
-    title_en: "Classical Bharatanatyam Stage",
-    title_kn: "ಶಾಸ್ತ್ರೀಯ ಭರತನಾಟ್ಯ ವೇದಿಕೆ",
-    desc_en: "Enthralling classical dance performances by talented student artists representing various Acharya institutions.",
-    desc_kn: "ವಿವಿಧ ಆಚಾರ್ಯ ಕಾಲೇಜುಗಳ ಪ್ರತಿಭಾವಂತ ವಿದ್ಯಾರ್ಥಿ ಕಲಾವಿದರಿಂದ ಶಾಸ್ತ್ರೀಯ ಭರತನಾಟ್ಯ ಪ್ರಸ್ತುತಿ.",
-    image: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80",
-    event_date: "2026-11-02",
-    category: "Cultural"
-  },
-  {
-    id: 3,
-    title_en: "Yakshagana Coastal Theatre",
-    title_kn: "ಕರಾವಳಿಯ ಯಕ್ಷಗಾನ ವೈಭವ",
-    desc_en: "Vibrant theatrical narration of historical epics with traditional grand makeup and authentic costumes.",
-    desc_kn: "ಪೌರಾಣಿಕ ಪ್ರಸಂಗಗಳ ಭವ್ಯ ರಂಗುರಂಗಿನ ಯಕ್ಷಗಾನ ನಾಟಕ ಹಾಗೂ ಸಾಂಪ್ರದಾಯಿಕ ವೇಷಭೂಷಣಗಳ ಪ್ರದರ್ಶನ.",
-    image: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=800&q=80",
-    event_date: "2026-11-03",
-    category: "Traditional"
-  },
-  {
-    id: 4,
-    title_en: "Kannada Bhavageethe Musical Concert",
-    title_kn: "ಕನ್ನಡ ಭಾವಗೀತೆ ಸಂಗೀತ ಸಂಜೆ",
-    desc_en: "Soulful live vocal renditions of timeless Kannada poetry echoing through the open auditorium.",
-    desc_kn: "ಕುವೆಂಪು, ಬೇಂದ್ರೆ ಹಾಗೂ ಕೆ.ಎಸ್. ನರಸಿಂಹಸ್ವಾಮಿ ಅವರ ಜನಪ್ರಿಯ ಕವಿತೆಗಳ ಭಾವಪೂರ್ಣ ಗಾಯನ.",
-    image: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80",
-    event_date: "2026-11-03",
-    category: "Music"
-  },
-  {
-    id: 5,
-    title_en: "Traditional Rural Games & Tug of War",
-    title_kn: "ಹಗ್ಗಜಗ್ಗಾಟ & ಗ್ರಾಮೀಣ ಕ್ರೀಡಾಕೂಟ",
-    desc_en: "Electrifying campus energy during the traditional desi games and inter-department sports challenges.",
-    desc_kn: "ಆಚಾರ್ಯ ಮೈದಾನದಲ್ಲಿ ಉತ್ಸಾಹಭರಿತ ದೇಶಿ ಗ್ರಾಮೀಣ ಕ್ರೀಡೆಗಳು ಮತ್ತು ಹಗ್ಗಜಗ್ಗಾಟ ಸ್ಪರ್ಧೆ.",
-    image: "https://images.unsplash.com/photo-1526676037777-05a232554f77?auto=format&fit=crop&w=800&q=80",
-    event_date: "2026-11-02",
-    category: "Traditional"
-  },
-  {
-    id: 6,
-    title_en: "Karnataka Rajyotsava Grand Procession",
-    title_kn: "ಕರ್ನಾಟಕ ರಾಜ್ಯೋತ್ಸವ ಭವ್ಯ ಮೆರವಣಿಗೆ",
-    desc_en: "Vibrant campus rally with traditional Kannada flags, cultural tableaus, and cheering students.",
-    desc_kn: "ಕನ್ನಡ ಧ್ವಜ, ಸಾಂಸ್ಕೃತಿಕ ಸ್ತಬ್ಧಚಿತ್ರಗಳು ಹಾಗೂ ವಿದ್ಯಾರ್ಥಿಗಳ ಸಂಭ್ರಮದೊಂದಿಗೆ ಆಚಾರ್ಯ ಕ್ಯಾಂಪಸ್ ಮೆರವಣಿಗೆ.",
-    image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=800&q=80",
-    event_date: "2026-11-01",
-    category: "Cultural"
-  }
-];
+export const initialGallery = [];
 
 export const initialReels = [
   {
