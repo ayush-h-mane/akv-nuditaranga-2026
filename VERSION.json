@@ -2,7 +2,9 @@
   "production_version": "2.3.49",
   "staged_version": "2.3.50",
   "status": "STAGED_DEVELOPMENT",
-  "pending_changes": [],
+  "pending_changes": [
+    "Removed Reel Contest Evaluations (.xlsx) card from SuperAdmin exports and aligned remaining 4 workbooks into a balanced responsive grid (1-col mobile, 2x2 tablet/laptop, 4-col desktop)"
+  ],
   "history": [
     {
       "version": "2.3.49",
