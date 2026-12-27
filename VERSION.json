@@ -1,8 +1,11 @@
 {
   "production_version": "2.3.44",
   "staged_version": "2.3.45",
-  "status": "DEPLOYED_TO_PRODUCTION",
-  "pending_changes": [],
+  "status": "STAGED_DEVELOPMENT",
+  "pending_changes": [
+    "Live Gallery Like Counts: Added uncached /api/gallery/likes endpoint and 5-second visibility-aware polling in GallerySection and CommunityGalleryPage",
+    "Faster Community Gallery Loading: Added instant cache hydration, eager/high-priority loading for top cards, next-slide preloading, and 1280px/75 WebP compression"
+  ],
   "history": [
     {
       "version": "2.3.44",
