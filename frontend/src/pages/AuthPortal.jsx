@@ -404,7 +404,7 @@ export const AuthPortal = ({
               ಆಚಾರ್ಯ ಕನ್ನಡ ವೇದಿಕೆ
             </h1>
             <p className="text-[10px] sm:text-xs text-amber-400 font-semibold tracking-wide">
-              ನುಡಿತರಂಗ ೨೦೨೬ • Nuditaranga 2026
+              ನುಡಿತರಂಗ • Nuditaranga
             </p>
           </div>
         </div>
@@ -1450,7 +1450,7 @@ export const AuthPortal = ({
       {/* Footer Navigation Note */}
       <footer className="relative z-10 w-full max-w-6xl mx-auto px-4 py-4 text-center text-xs text-stone-500">
         <p>
-          Acharya Kannada Vedike • Nuditaranga 2026 Cultural Fest • Protected by Role-Based Access Control
+          Acharya Kannada Vedike • Nuditaranga Cultural Fest • Protected by Role-Based Access Control
         </p>
         <p className="mt-2 text-stone-400">
           Designed &amp; Developed by <a href="https://ayushhmane.vercel.app/" target="_blank" rel="noreferrer" className="font-bold text-amber-400 hover:text-amber-300 underline underline-offset-2">Ayush H Mane</a>
