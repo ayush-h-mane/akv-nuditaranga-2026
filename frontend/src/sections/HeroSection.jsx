@@ -135,14 +135,6 @@ export const HeroSection = ({ onExploreNuditaranga, onKnowAbout, onOpenAuthTab, 
               >{lang === "kn" ? "ನೋಂದಣಿ" : "Register"}</button>
             </>
           )}
-          <button
-            onClick={onExploreNuditaranga}
-            className="w-full sm:w-auto px-7 py-3.5 rounded-2xl text-sm sm:text-base font-extrabold text-white shadow-lg shadow-red-600/20 hover:shadow-xl hover:shadow-red-600/30 transition-all transform hover:-translate-y-0.5 active:scale-95 bg-gradient-to-r from-kar-red via-red-600 to-kar-yellow flex items-center justify-center gap-2.5"
-          >
-            <Sparkles className="w-5 h-5 text-amber-200" />
-            <span>{lang === "kn" ? "೫ ದಿನಗಳ ಕರುನಾಡ ವೈಭವ ಪಟ್ಟಿ" : "Explore 5-Day Schedule"}</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
 
           <button
             onClick={onKnowAbout}
