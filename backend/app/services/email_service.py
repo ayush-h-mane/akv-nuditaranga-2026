@@ -220,7 +220,7 @@ def send_email(
     circuit-breaker cooldown, and seamless failover.
     Supports binary attachments (e.g. PDF ID cards).
     """
-    global _RELAY_ROTATION_INDEX, _FAILED_RELAYS
+    global _RELAY_ROTATION_INDEX, _FAILED_RELAYS, _LAST_EMAIL_ERROR
 
     to_addrs = [to_email] if isinstance(to_email, str) else [e for e in to_email if e]
     to_header = ", ".join(to_addrs)

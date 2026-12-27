@@ -13,6 +13,7 @@ export const ContactSection = () => {
     message: ""
   });
   const [submitted, setSubmitted] = useState(false);
+  const [submittedMsg, setSubmittedMsg] = useState("");
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
 
@@ -22,10 +23,11 @@ export const ContactSection = () => {
     setSending(true);
     setSendError("");
     try {
-      await api.sendContactMessage(formData);
+      const res = await api.sendContactMessage(formData);
+      setSubmittedMsg(res?.message || "");
       setSubmitted(true);
       setFormData({ name: "", email: "", subject: "", message: "" });
-      setTimeout(() => setSubmitted(false), 5000);
+      setTimeout(() => setSubmitted(false), 6000);
     } catch (error) {
       setSendError(error.message || (lang === "kn" ? "ಸಂದೇಶ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ." : "Message could not be sent. Please try again."));
     } finally {
@@ -161,7 +163,9 @@ export const ContactSection = () => {
                 {t("contact.formTitle")}
               </h3>
               <p className="text-[11px] sm:text-xs text-stone-500 mb-3 sm:mb-6 font-kannada">
-                {lang === "kn" ? "ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ನಮಗೆ ರವಾನಿಸಿ, ನಾವು ಶೀಘ್ರದಲ್ಲೇ ಸಂಪರ್ಕಿಸುತ್ತೇವೆ." : "Leave us a message and our coordinator team will respond promptly."}
+                {lang === "kn"
+                  ? "ನಿಮ್ಮ ಸಂದೇಶವನ್ನು akv@acharya.ac.in ಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ, ನಮ್ಮ ತಂಡವು ಶೀಘ್ರದಲ್ಲೇ ಸಂಪರ್ಕಿಸುತ್ತದೆ."
+                  : "Messages are sent directly to akv@acharya.ac.in — our coordinator team will respond promptly."}
               </p>
 
               {submitted ? (
@@ -170,6 +174,9 @@ export const ContactSection = () => {
                   <h4 className="text-sm sm:text-base font-bold text-green-900">
                     {t("contact.sentSuccess")}
                   </h4>
+                  {submittedMsg && (
+                    <p className="text-xs text-green-800">{submittedMsg}</p>
+                  )}
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-2.5 sm:space-y-4 text-xs sm:text-sm">

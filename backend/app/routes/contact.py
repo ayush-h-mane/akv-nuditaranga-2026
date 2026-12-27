@@ -1,12 +1,18 @@
+import os
 from html import escape
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, EmailStr, Field, field_validator
+from sqlalchemy.orm import Session
 
-from ..services.email_service import send_email, wrap_email_html
+from ..auth_deps import require_superadmin
+from ..config import settings
+from ..database import get_db
+from ..models import ContactMessage, User
+from ..services.email_service import get_last_email_error, send_email, wrap_email_html
 
 router = APIRouter(prefix="/contact", tags=["Contact"])
-CONTACT_INBOX = "akv@acharya.ac.in"
+CONTACT_INBOX = (os.getenv("CONTACT_EMAIL") or settings.EMAIL_FROM or "akv@acharya.ac.in").strip()
 
 
 class ContactMessageRequest(BaseModel):
@@ -32,7 +38,7 @@ class ContactMessageRequest(BaseModel):
 
 
 @router.post("/message")
-def send_contact_message(payload: ContactMessageRequest):
+def send_contact_message(payload: ContactMessageRequest, db: Session = Depends(get_db)):
     name = escape(payload.name)
     sender_email = str(payload.email)
     subject = escape(payload.subject)
@@ -52,16 +58,70 @@ def send_contact_message(payload: ContactMessageRequest):
         f"Email: {sender_email}\nSubject: {payload.subject}\n\n{payload.message}"
     )
 
-    if not send_email(
+    ContactMessage.__table__.create(bind=db.get_bind(), checkfirst=True)
+
+    record = ContactMessage(
+        name=payload.name,
+        email=sender_email,
+        subject=payload.subject,
+        message=payload.message,
+        recipient_email=CONTACT_INBOX,
+        email_delivered=False,
+    )
+    db.add(record)
+    db.commit()
+    db.refresh(record)
+
+    delivered = send_email(
         to_email=CONTACT_INBOX,
         subject=f"Website contact: {payload.subject}",
         html_content=html_body,
         text_content=text_body,
         reply_to=sender_email,
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="We could not send your message right now. Please try again later or email akv@acharya.ac.in directly.",
-        )
+    )
 
-    return {"success": True, "message": "Your message has been sent to the Acharya Kannada Vedike team."}
+    if delivered:
+        record.email_delivered = True
+        record.delivery_error = None
+    else:
+        record.email_delivered = False
+        record.delivery_error = get_last_email_error() or "SMTP/Resend relay unavailable"
+
+    db.commit()
+
+    return {
+        "success": True,
+        "id": record.id,
+        "recipient": CONTACT_INBOX,
+        "delivered_via_email": delivered,
+        "message": (
+            f"Your message has been sent to {CONTACT_INBOX}."
+            if delivered
+            else f"Your message has been saved for the Acharya Kannada Vedike team ({CONTACT_INBOX})."
+        ),
+    }
+
+
+@router.get("/messages")
+def list_contact_messages(
+    current_user: User = Depends(require_superadmin),
+    db: Session = Depends(get_db),
+):
+    rows = db.query(ContactMessage).order_by(ContactMessage.created_at.desc()).limit(200).all()
+    return {
+        "recipient": CONTACT_INBOX,
+        "messages": [
+            {
+                "id": r.id,
+                "name": r.name,
+                "email": r.email,
+                "subject": r.subject,
+                "message": r.message,
+                "recipient_email": r.recipient_email,
+                "email_delivered": r.email_delivered,
+                "delivery_error": r.delivery_error,
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+            }
+            for r in rows
+        ],
+    }

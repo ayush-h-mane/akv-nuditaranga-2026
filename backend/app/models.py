@@ -480,3 +480,15 @@ class WorkingCommitteeAuditLog(Base):
     reason = Column(Text, nullable=True)
 
 
+class ContactMessage(Base):
+    __tablename__ = "contact_messages"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    name = Column(String, nullable=False)
+    email = Column(String, nullable=False, index=True)
+    subject = Column(String, nullable=False)
+    message = Column(Text, nullable=False)
+    recipient_email = Column(String, nullable=False, default="akv@acharya.ac.in")
+    email_delivered = Column(Boolean, default=False, nullable=False)
+    delivery_error = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, index=True)
