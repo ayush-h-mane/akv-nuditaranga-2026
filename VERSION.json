@@ -1,11 +1,14 @@
 {
-  "production_version": "2.3.53",
-  "staged_version": "2.3.54",
-  "status": "STAGED_DEVELOPMENT",
-  "pending_changes": [
-    "Enabled PostgreSQL Row Level Security (RLS) for public.upcoming_events and public.contact_messages in database.py (schema v7) and contact.py"
-  ],
+  "production_version": "2.3.54",
+  "staged_version": "2.3.55",
+  "status": "DEPLOYED_TO_PRODUCTION",
+  "pending_changes": [],
   "history": [
+    {
+      "version": "2.3.54",
+      "released_at": "2026-12-27T21:13:06+0000",
+      "description": "AKV Nuditaranga 2026 v2.3.54: Enabled PostgreSQL Row Level Security (RLS) for public.upcoming_events and public.contact_messages in database.py (schema v7) and contact.py"
+    },
     {
       "version": "2.3.53",
       "released_at": "2026-12-27T21:00:09+0000",
