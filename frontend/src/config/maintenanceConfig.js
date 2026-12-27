@@ -15,9 +15,9 @@ export const EVENT_ENDED_CONFIG = {
   titleEn: "Nuditaranga 2026 Has Officially Ended",
   titleKn: "ನುಡಿತರಂಗ ೨೦೨೬ ಯಶಸ್ವಿಯಾಗಿ ಮುಕ್ತಾಯಗೊಂಡಿದೆ",
   messageEn:
-    "Thank you to all participants, volunteers, and visitors for making Nuditaranga 2026 unforgettable! Registrations are now closed. Please wait for our next event updates and share your memories in our Community Gallery.",
+    "Thank you to all participants, volunteers, and visitors for making Nuditaranga 2026 unforgettable! Event competition registrations are closed, while Student & Volunteer Portal registration remains open. Please wait for our next event updates and share your memories in our Community Gallery.",
   messageKn:
-    "ನುಡಿತರಂಗ ೨೦೨೬ ಅನ್ನು ಅವಿಸ್ಮರಣೀಯಗೊಳಿಸಿದ ಎಲ್ಲಾ ಸ್ಪರ್ಧಿಗಳು, ಸ್ವಯಂಸೇವಕರು ಮತ್ತು ಅತಿಥಿಗಳಿಗೆ ಹೃತ್ಪೂರ್ವಕ ಧನ್ಯವಾದಗಳು! ನೋಂದಣಿಗಳು ಮುಕ್ತಾಯಗೊಂಡಿವೆ. ಮುಂದಿನ ಕಾರ್ಯಕ್ರಮದ ನವೀಕರಣಗಳಿಗಾಗಿ ಕಾಯಿರಿ ಹಾಗೂ ನಿಮ್ಮ ನೆನಪುಗಳನ್ನು ಸಮುದಾಯ ಚಿತ್ರಶಾಲೆಯಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ.",
+    "ನುಡಿತರಂಗ ೨೦೨೬ ಅನ್ನು ಅವಿಸ್ಮರಣೀಯಗೊಳಿಸಿದ ಎಲ್ಲಾ ಸ್ಪರ್ಧಿಗಳು, ಸ್ವಯಂಸೇವಕರು ಮತ್ತು ಅತಿಥಿಗಳಿಗೆ ಹೃತ್ಪೂರ್ವಕ ಧನ್ಯವಾದಗಳು! ಸ್ಪರ್ಧಾ ಕಾರ್ಯಕ್ರಮಗಳ ನೋಂದಣಿ ಮುಕ್ತಾಯಗೊಂಡಿದ್ದು, ವಿದ್ಯಾರ್ಥಿ ಮತ್ತು ಸ್ವಯಂಸೇವಕ ಪೋರ್ಟಲ್ ನೋಂದಣಿ ಸದಾ ತೆರೆದಿರುತ್ತದೆ. ಮುಂದಿನ ಕಾರ್ಯಕ್ರಮದ ನವೀಕರಣಗಳಿಗಾಗಿ ಕಾಯಿರಿ ಹಾಗೂ ನಿಮ್ಮ ನೆನಪುಗಳನ್ನು ಸಮುದಾಯ ಚಿತ್ರಶಾಲೆಯಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ.",
 };
 
 export const MAINTENANCE_CONFIG = {
