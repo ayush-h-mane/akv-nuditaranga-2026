@@ -95,7 +95,7 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, expire_on_commit=
 Base = declarative_base()
 
 _MIGRATIONS_DONE = False
-CURRENT_SCHEMA_VERSION = 6
+CURRENT_SCHEMA_VERSION = 7
 
 def ensure_schema_migrations(target_engine=None):
     global _MIGRATIONS_DONE
@@ -332,7 +332,8 @@ def ensure_schema_migrations(target_engine=None):
                     "working_committee_day_sessions",
                     "working_committee_audit_logs",
                     "karunada_schedule_days",
-                    "reel_ratings",
+                    "upcoming_events",
+                    "contact_messages",
                 ):
                     try:
                         conn.exec_driver_sql(
