@@ -67,10 +67,10 @@ export const HeroSection = ({ onExploreNuditaranga, onKnowAbout, onOpenAuthTab, 
         {/* Main Headings */}
         <div className="relative z-30 mb-7 sm:mb-4">
           <p className="text-2xl sm:text-4xl lg:text-5xl font-black text-kar-red font-display mb-2 tracking-tight">
-            {lang === "kn" ? siteConfig.name.kn : siteConfig.name.en}
+            Acharya Kannada Vedike
           </p>
           <p className="text-sm sm:text-lg font-extrabold text-amber-800 uppercase tracking-widest font-mono">
-            {lang === "kn" ? "೨೦೧೬ ರಿಂದ" : "since 2016"}
+            since 2016
           </p>
           <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black text-stone-900 tracking-tight font-display mt-1 pb-1">
             <span className="block text-transparent bg-clip-text bg-gradient-to-r from-kar-red via-red-600 to-amber-600 font-kannada-serif font-black">

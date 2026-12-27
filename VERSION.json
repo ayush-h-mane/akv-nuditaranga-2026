@@ -1,9 +1,14 @@
 {
-  "production_version": "2.3.43",
-  "staged_version": "2.3.44",
+  "production_version": "2.3.44",
+  "staged_version": "2.3.45",
   "status": "DEPLOYED_TO_PRODUCTION",
   "pending_changes": [],
   "history": [
+    {
+      "version": "2.3.44",
+      "released_at": "2026-12-27T14:50:19+0000",
+      "description": "AKV Nuditaranga 2026 v2.3.44: Bilingual Translations: Translated NUDITARANGA hero banner and Upcoming Events ('Info Still loading', Nuditaranga - 2027 tagline, and Visit link) according to active English/Kannada language mode; Schedule Layout & UX Redesign: Replaced full-bleed dark schedule background with a compact light-framed showcase card, integrated 2026/2027 tabs in the header, and upgraded the 2027 preview card"
+    },
     {
       "version": "2.3.43",
       "released_at": "2026-12-27T14:34:13+0000",
