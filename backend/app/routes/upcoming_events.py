@@ -48,6 +48,17 @@ INITIAL_UPCOMING_EVENTS = [
         "is_updated": False,
         "updated_by": "",
     },
+    {
+        "slug": "nuditaranga-2027",
+        "title": "Nuditaranga - 2027",
+        "title_kn": "ನುಡಿತರಂಗ - ೨೦೨೭",
+        "description": "Loading very fast with a huge heritage.....",
+        "info": "",
+        "event_date": "",
+        "external_link": "",
+        "is_updated": True,
+        "updated_by": "System",
+    },
 ]
 
 
@@ -101,11 +112,15 @@ def _ensure_upcoming_events_ready(db: Session) -> None:
         else:
             UpcomingEvent.__table__.create(bind=db.bind, checkfirst=True)
 
-        existing = db.query(UpcomingEvent.id).first()
-        if not existing:
-            for item in INITIAL_UPCOMING_EVENTS:
+        existing_slugs = {r[0] for r in db.query(UpcomingEvent.slug).all()}
+        added = False
+        for item in INITIAL_UPCOMING_EVENTS:
+            if item["slug"] not in existing_slugs:
                 db.add(UpcomingEvent(**item))
+                added = True
+        if added:
             db.commit()
+            fast_cache.delete("upcoming_events_all")
         _UPCOMING_READY = True
     except Exception:
         db.rollback()
