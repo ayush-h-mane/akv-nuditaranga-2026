@@ -1,9 +1,14 @@
 {
-  "production_version": "2.3.52",
-  "staged_version": "2.3.53",
+  "production_version": "2.3.53",
+  "staged_version": "2.3.54",
   "status": "DEPLOYED_TO_PRODUCTION",
   "pending_changes": [],
   "history": [
+    {
+      "version": "2.3.53",
+      "released_at": "2026-12-27T21:00:09+0000",
+      "description": "AKV Nuditaranga 2026 v2.3.53: Fixed Send a Message contact form: persisted messages in ContactMessage DB table, routed emails to akv@acharya.ac.in (configurable via CONTACT_EMAIL), fixed _LAST_EMAIL_ERROR global in email_service.py, added GET /api/contact/messages for SuperAdmin/Developer, and displayed recipient email in ContactSection.jsx"
+    },
     {
       "version": "2.3.52",
       "released_at": "2026-12-27T20:36:11+0000",
