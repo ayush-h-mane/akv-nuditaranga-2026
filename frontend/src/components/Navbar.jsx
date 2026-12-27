@@ -120,8 +120,8 @@ export const Navbar = ({ currentView, setCurrentView, onOpenAuthTab }) => {
             </span>
             <p className="text-[9px] sm:text-[11px] text-amber-900 font-semibold tracking-wide whitespace-nowrap block mt-0.5">
               {lang === "kn" 
-                ? "ನುಡಿತರಂಗ ೨೦೨೬ • ಕರುನಾಡ ವೈಭವ" 
-                : "Nuditaranga 2026 • Karunada Vaibhava"}
+                ? "ನುಡಿತರಂಗ • ಕರುನಾಡ ವೈಭವ" 
+                : "Nuditaranga • Karunada Vaibhava"}
             </p>
             <p className="hidden md:block text-[9px] text-kar-red font-bold mt-0.5">
               {lang === "kn" ? "ಹಸಿರು ಆಚಾರ್ಯದಲ್ಲಿ ಉಸಿರಾಗಲಿ ಕನ್ನಡ" : "Let Kannada breathe in a green Acharya"}

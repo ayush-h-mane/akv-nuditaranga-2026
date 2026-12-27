@@ -19,20 +19,19 @@ export const NuditarangaHero = ({ onRegister, onViewEvents }) => {
         <div className="text-center mb-6">
           <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black bg-gradient-to-r from-kar-red to-kar-yellow text-white shadow-lg tracking-wider uppercase">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>{t("nuditaranga.badge")}</span>
+            <span>{lang === "kn" ? "ನುಡಿತರಂಗ ೨೦೨೭ ಸಂಭ್ರಮ" : "NUDITARANGA 2027 CELEBRATION"}</span>
           </span>
         </div>
 
         {/* Fest Title */}
         <div className="text-center max-w-4xl mx-auto mb-10">
           <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black font-display tracking-tight text-white mb-3">
-            {lang === "kn" ? siteConfig.festival.nameKn : siteConfig.festival.name}
+            {lang === "kn" ? "ನುಡಿತರಂಗ ೨೦೨೭" : "Nuditaranga 2027"}
           </h2>
 
           <div className="inline-block px-4 py-1 rounded-xl bg-white/10 backdrop-blur-md border border-amber-400/30 mb-4">
             <span className="text-xs sm:text-sm font-bold text-amber-300 font-kannada">
-              {lang === "kn" ? "ಧೈಯವಾಕ್ಯ: " : "Theme: "}
-              {lang === "kn" ? siteConfig.festival.theme.kn : siteConfig.festival.theme.en}
+              {lang === "kn" ? "ಧೈಯವಾಕ್ಯ: ಲೋಡ್ ಆಗುತ್ತಿದೆ..." : "Theme: Loading..."}
             </span>
           </div>
 
@@ -57,7 +56,7 @@ export const NuditarangaHero = ({ onRegister, onViewEvents }) => {
                   {t("nuditaranga.dateLabel")}
                 </span>
                 <span className="text-sm sm:text-base font-bold text-white">
-                  {lang === "kn" ? siteConfig.festival.displayDate.kn : siteConfig.festival.displayDate.en}
+                  {lang === "kn" ? "ಇನ್ನೂ ಪ್ರಕಟಿಸಬೇಕಿದೆ..." : "Yet to announce..."}
                 </span>
               </div>
             </div>
@@ -86,7 +85,7 @@ export const NuditarangaHero = ({ onRegister, onViewEvents }) => {
             </p>
           </div>
 
-          {/* Card 3: Deadline */}
+          {/* Card 3: Registration */}
           <div className="p-6 rounded-3xl bg-white/5 backdrop-blur-md border border-white/10 hover:border-amber-400/50 transition-all flex flex-col justify-between">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-2xl bg-green-500/20 text-green-400 flex items-center justify-center">
@@ -94,15 +93,15 @@ export const NuditarangaHero = ({ onRegister, onViewEvents }) => {
               </div>
               <div>
                 <span className="text-[11px] font-bold text-stone-400 uppercase tracking-wider block">
-                  {t("nuditaranga.deadlineLabel")}
+                  {lang === "kn" ? "ನೋಂದಣಿ" : "Registration"}
                 </span>
                 <span className="text-xs sm:text-sm font-bold text-amber-400">
-                  {lang === "kn" ? siteConfig.festival.registrationDeadline.kn : siteConfig.festival.registrationDeadline.en}
+                  {lang === "kn" ? "ಇನ್ನೂ ಪ್ರಕಟಿಸಬೇಕಿದೆ..." : "Yet to announce..."}
                 </span>
               </div>
             </div>
             <p className="text-xs text-stone-400 font-kannada">
-              {lang === "kn" ? "* ಮುಂಚಿತ ನೋಂದಣಿಗೆ ಆದ್ಯತೆ" : "* Early bird slot reservation"}
+              {lang === "kn" ? "* ಶೀಘ್ರದಲ್ಲೇ ಪ್ರಕಟಿಸಲಾಗುವುದು" : "* Updates coming soon"}
             </p>
           </div>
 

@@ -1,5 +1,6 @@
 import React from "react";
 import { HeroSection } from "../sections/HeroSection";
+import { UpcomingEventsSection } from "../sections/UpcomingEventsSection";
 import { KarunadaVaibhavaSchedule } from "../components/KarunadaVaibhavaSchedule";
 import { HighlightsSection } from "../sections/HighlightsSection";
 import { AboutSection } from "../sections/AboutSection";
@@ -43,6 +44,7 @@ export const HomePage = ({ setCurrentView, setSelectedEventId, onOpenAuthTab }) 
         onOpenAuthTab={onOpenAuthTab}
         setCurrentView={setCurrentView}
       />
+      <UpcomingEventsSection />
       <KarunadaVaibhavaSchedule
         onRegisterClick={() => handleRegisterFromHome(null)}
       />

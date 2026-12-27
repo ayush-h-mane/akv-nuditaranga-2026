@@ -6,7 +6,7 @@ import { CountdownTimer } from "../components/CountdownTimer";
 import { 
   Sparkles, 
   ArrowRight, 
-  BookOpen, 
+  BookOpen,
   Flame
 } from "lucide-react";
 
@@ -70,7 +70,7 @@ export const HeroSection = ({ onExploreNuditaranga, onKnowAbout, onOpenAuthTab, 
             {lang === "kn" ? siteConfig.name.kn : siteConfig.name.en}
           </p>
           <p className="text-sm sm:text-lg font-extrabold text-amber-800 uppercase tracking-widest font-mono">
-            {lang === "kn" ? "ನುಡಿತರಂಗ - ೨೦೨೬" : "Nuditaranga - 2026"}
+            {lang === "kn" ? "ನುಡಿತರಂಗ" : "Nuditaranga"}
           </p>
           <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black text-stone-900 tracking-tight font-display mt-1 pb-1">
             <span className="block text-transparent bg-clip-text bg-gradient-to-r from-kar-red via-red-600 to-amber-600 font-kannada-serif font-black">
@@ -134,14 +134,6 @@ export const HeroSection = ({ onExploreNuditaranga, onKnowAbout, onOpenAuthTab, 
               >{lang === "kn" ? "ನೋಂದಣಿ ಮುಕ್ತಾಯಗೊಂಡಿದೆ" : "Registrations Closed"}</span>
             </>
           )}
-          <button
-            onClick={onExploreNuditaranga}
-            className="w-full sm:w-auto px-7 py-3.5 rounded-2xl text-sm sm:text-base font-extrabold text-white shadow-lg shadow-red-600/20 hover:shadow-xl hover:shadow-red-600/30 transition-all transform hover:-translate-y-0.5 active:scale-95 bg-gradient-to-r from-kar-red via-red-600 to-kar-yellow flex items-center justify-center gap-2.5"
-          >
-            <Sparkles className="w-5 h-5 text-amber-200" />
-            <span>{lang === "kn" ? "೫ ದಿನಗಳ ಕರುನಾಡ ವೈಭವ ಪಟ್ಟಿ" : "Explore 5-Day Schedule"}</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
 
           <button
             onClick={onKnowAbout}
@@ -152,11 +144,11 @@ export const HeroSection = ({ onExploreNuditaranga, onKnowAbout, onOpenAuthTab, 
           </button>
         </div>
 
-        {/* Live Countdown Timer Card */}
+        {/* Live Countdown Timer Card for Nuditaranga-2027 */}
         <div className="relative pt-6 pb-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-amber-900 bg-amber-100/80 mb-4">
             <Flame className="w-3.5 h-3.5 text-kar-red animate-pulse" />
-            <span>{t("nuditaranga.countdownTitle")}</span>
+            <span>{lang === "kn" ? "ನುಡಿತರಂಗ-೨೦೨೭ ಪ್ರಾರಂಭವಾಗಲು..." : "Nuditaranga-2027 begins in..."}</span>
           </div>
 
           <CountdownTimer />

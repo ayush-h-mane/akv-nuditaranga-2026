@@ -18,13 +18,14 @@ import {
   X, 
   ArrowRight,
   CheckCircle2,
-  Download
+  Loader2
 } from "lucide-react";
 import { api } from "../services/api";
 import { useHistoryModal } from "../utils/useHistoryModal";
 
 export const KarunadaVaibhavaSchedule = ({ onRegisterClick }) => {
   const { lang, t } = useLanguage();
+  const [selectedYear, setSelectedYear] = useState("2027");
   const [selectedDayIndex, setSelectedDayIndex] = useState(0);
   const [posterModalOpen, setPosterModalOpen] = useState(false);
   const [activeDialogDay, setActiveDialogDay] = useState(null);
@@ -94,13 +95,13 @@ export const KarunadaVaibhavaSchedule = ({ onRegisterClick }) => {
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black bg-gradient-to-r from-kar-red to-kar-yellow text-white shadow-lg tracking-wider uppercase mb-4">
             <Sparkles className="w-3.5 h-3.5" />
             <span>
-              {lang === "kn" ? "ಅಧಿಕೃತ ಕಾರ್ಯಕ್ರಮ ಪಟ್ಟಿ ೨೦೨೬" : "Official Festival Schedule"}
+              {lang === "kn" ? "ಅಧಿಕೃತ ಕಾರ್ಯಕ್ರಮ ಪಟ್ಟಿ" : "Official Festival Schedule"}
             </span>
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight mb-3">
             <span className="block text-amber-400">
-              {lang === "kn" ? siteConfig.festival.nameKn : siteConfig.festival.name}
+              {lang === "kn" ? "ನುಡಿತರಂಗ" : "Nuditaranga"}
             </span>
             <span className="block mt-1 text-transparent bg-clip-text bg-gradient-to-r from-kar-yellow via-amber-300 to-kar-yellow-light font-kannada-serif text-4xl sm:text-6xl font-bold">
               ಕರುನಾಡ ವೈಭವ
@@ -109,50 +110,12 @@ export const KarunadaVaibhavaSchedule = ({ onRegisterClick }) => {
 
           <p className="text-stone-300 text-sm sm:text-base font-bold font-kannada max-w-2xl mx-auto mb-6">
             {lang === "kn" 
-              ? "ಅಕ್ಟೋಬರ್ ೩೦, ನವೆಂಬರ್ ೧, ೨, ೩ ಮತ್ತು ೪ ರಂದು ಆಚಾರ್ಯ ಕ್ಯಾಂಪಸ್‌ನಲ್ಲಿ ನಡೆಯುವ ೫ ದಿನಗಳ ಸಂಭ್ರಮದ ರೂಪುರೇಷೆ"
-              : "Grand Heritage & Cultural Confluence at Acharya Institutes (30/10/2026 - 04/11/2026)"}
+              ? "ಆಚಾರ್ಯ ಕ್ಯಾಂಪಸ್‌ನಲ್ಲಿ ನಡೆಯುವ ಭವ್ಯ ಸಾಂಸ್ಕೃತಿಕ ಸಂಭ್ರಮದ ರೂಪುರೇಷೆ"
+              : "Grand Heritage & Cultural Confluence at Acharya Institutes"}
           </p>
 
-          {/* Action buttons & View Mode Switcher */}
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            {/* View Mode Switcher */}
-            <div className="inline-flex p-1 rounded-2xl bg-stone-950/80 border border-stone-800 shadow-xl backdrop-blur-md">
-              <button
-                type="button"
-                onClick={() => setActiveView("schedule")}
-                className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
-                  activeView === "schedule"
-                    ? "bg-gradient-to-r from-kar-red to-amber-600 text-white shadow-md shadow-red-950/40"
-                    : "text-stone-400 hover:text-stone-200"
-                }`}
-              >
-                <Clock className="w-4 h-4 text-kar-yellow" />
-                <span>{lang === "kn" ? "ದಿನವಾರು ವೇಳಾಪಟ್ಟಿ" : "5-Day Schedule"}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveView("calendar")}
-                className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
-                  activeView === "calendar"
-                    ? "bg-gradient-to-r from-kar-red to-amber-600 text-white shadow-md shadow-red-950/40"
-                    : "text-stone-400 hover:text-stone-200"
-                }`}
-              >
-                <Calendar className="w-4 h-4 text-kar-yellow" />
-                <span>{lang === "kn" ? "ಅಧಿಕೃತ ಕ್ಯಾಲೆಂಡರ್" : "Official Calendar"}</span>
-              </button>
-            </div>
-
-            <button
-              onClick={() => setPosterModalOpen(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-400/40 text-amber-300 hover:text-white text-xs sm:text-sm font-extrabold transition-all shadow-sm group cursor-pointer"
-            >
-              <Maximize2 className="w-4 h-4 text-kar-yellow group-hover:scale-110 transition-transform" />
-              <span>{lang === "kn" ? "ಅಧಿಕೃತ ಪೋಸ್ಟರ್ ವೀಕ್ಷಿಸಿ" : "View Official Plan Poster"}</span>
-            </button>
-
-            {onRegisterClick && (
+          {onRegisterClick && (
+            <div className="flex items-center justify-center gap-4">
               <button
                 onClick={onRegisterClick}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-kar-red hover:bg-red-700 text-white text-xs sm:text-sm font-extrabold transition-all shadow-md cursor-pointer"
@@ -160,8 +123,74 @@ export const KarunadaVaibhavaSchedule = ({ onRegisterClick }) => {
                 <span>{lang === "kn" ? "ಸ್ಪರ್ಧೆಗೆ ನೋಂದಾಯಿಸಿ" : "Register Now"}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
-            )}
+            </div>
+          )}
+        </div>
+
+        {/* Year Selector Tabs (2026 / 2027) */}
+        <div className="flex items-center justify-center gap-3 mb-8">
+          {["2026", "2027"].map((yr) => {
+            const active = selectedYear === yr;
+            return (
+              <button
+                key={yr}
+                type="button"
+                onClick={() => setSelectedYear(yr)}
+                className={`px-6 py-2.5 rounded-2xl text-sm font-black tracking-wider transition-all cursor-pointer border ${
+                  active
+                    ? "bg-gradient-to-r from-kar-red to-amber-500 text-white border-amber-300 shadow-lg shadow-red-900/30 scale-105"
+                    : "bg-stone-900/80 text-stone-300 border-stone-700 hover:border-amber-400/50 hover:text-white"
+                }`}
+              >
+                {yr === "2026"
+                  ? lang === "kn"
+                    ? "೨೦೨೬ ಕಾರ್ಯಕ್ರಮ"
+                    : "2026"
+                  : lang === "kn"
+                  ? "೨೦೨೭ (ಹೊಸದು)"
+                  : "2027"}
+              </button>
+            );
+          })}
+        </div>
+
+        {selectedYear === "2027" ? (
+          <div className="max-w-2xl mx-auto rounded-3xl bg-stone-900/80 border border-amber-400/30 p-8 sm:p-12 text-center shadow-2xl mb-8">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center mb-4">
+              <Loader2 className="w-7 h-7 text-amber-300 animate-spin" />
+            </div>
+            <h3 className="text-xl sm:text-2xl font-black text-white font-display mb-2">
+              {lang === "kn" ? "ನುಡಿತರಂಗ ೨೦೨೭" : "Nuditaranga 2027"}
+            </h3>
+            <p className="text-sm sm:text-base font-bold text-amber-300 mb-3">
+              {lang === "kn" ? "ಉತ್ಸಾಹದಿಂದ ಲೋಡ್ ಆಗುತ್ತಿದೆ...." : "Loading with excitement...."}
+            </p>
+            <p className="text-xs text-stone-400 mb-6">
+              {lang === "kn"
+                ? "೨೦೨೬ ರ ೫ ದಿನಗಳ ಕಾರ್ಯಕ್ರಮ ಪಟ್ಟಿಯನ್ನು ನೋಡಲು ಮೇಲಿನ ೨೦೨೬ ಟ್ಯಾಬ್ ಅನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ."
+                : "Tap the 2026 tab above to view the 5-day Nuditaranga 2026 schedule."}
+            </p>
+            <button
+              type="button"
+              onClick={() => setSelectedYear("2026")}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-400/40 text-amber-200 text-xs font-extrabold transition-all cursor-pointer"
+            >
+              <span>{lang === "kn" ? "೨೦೨೬ ಕಾರ್ಯಕ್ರಮ ವೀಕ್ಷಿಸಿ" : "View 2026 Schedule"}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
+        ) : (
+          <>
+        {/* 2026 Tab Action: View Official Draft Poster */}
+        <div className="flex items-center justify-center mb-6">
+          <button
+            type="button"
+            onClick={() => setPosterModalOpen(true)}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-400/40 text-amber-300 hover:text-white text-xs font-extrabold transition-all shadow-sm group cursor-pointer"
+          >
+            <Maximize2 className="w-4 h-4 text-kar-yellow group-hover:scale-110 transition-transform" />
+            <span>{lang === "kn" ? "ಮೂಲ ಪೋಸ್ಟರ್ ವೀಕ್ಷಿಸಿ" : "View Official Draft Poster"}</span>
+          </button>
         </div>
 
         {/* View Mode: Official Plan Calendar */}
@@ -447,6 +476,8 @@ export const KarunadaVaibhavaSchedule = ({ onRegisterClick }) => {
           </>
         )}
 
+          </>
+        )}
       </div>
 
       {/* Centered Dialogue Box Modal for Schedule Day Details */}

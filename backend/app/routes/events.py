@@ -138,7 +138,7 @@ def get_events(
     except Exception:
         db.rollback()
 
-    query = db.query(Event)
+    query = db.query(Event).filter(Event.id != "AKV-NT-11")
     if active_only:
         query = query.filter(Event.is_active == True)
     if norm_cat != "all":

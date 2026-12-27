@@ -159,7 +159,7 @@ export const Footer = ({ setCurrentView }) => {
                     onClick={() => { setCurrentView("nuditaranga"); scrollToTop(); }}
                     className="hover:text-kar-yellow transition-colors"
                   >
-                    {t("nav.nuditaranga")}
+                    {lang === "kn" ? "ನುಡಿತರಂಗ" : "Nuditaranga"}
                   </button>
                 </li>
                 <li>
@@ -192,7 +192,7 @@ export const Footer = ({ setCurrentView }) => {
             {/* Column 3: Portals & Fest */}
             <div className="space-y-3">
               <h4 className="text-white font-bold text-sm tracking-wider uppercase border-b border-stone-800 pb-2">
-                {lang === "kn" ? "ನುಡಿತರಂಗ ೨೦೨೬ ಪೋರ್ಟಲ್" : "Nuditaranga Portals"}
+                {lang === "kn" ? "ನುಡಿತರಂಗ ಪೋರ್ಟಲ್" : "Nuditaranga Portals"}
               </h4>
               <ul className="space-y-2 text-sm">
                 <li>
@@ -215,13 +215,13 @@ export const Footer = ({ setCurrentView }) => {
                   <span className="font-semibold text-stone-300">
                     {lang === "kn" ? "ಧೈಯವಾಕ್ಯ: " : "Theme: "}
                   </span>
-                  {lang === "kn" ? siteConfig.festival.theme.kn : siteConfig.festival.theme.en}
+                  {lang === "kn" ? "ಲೋಡ್ ಆಗುತ್ತಿದೆ..." : "Loading..."}
                 </li>
                 <li className="text-xs text-stone-400">
                   <span className="font-semibold text-stone-300">
                     {lang === "kn" ? "ದಿನಾಂಕ: " : "Dates: "}
                   </span>
-                  {lang === "kn" ? siteConfig.festival.displayDate.kn : siteConfig.festival.displayDate.en}
+                  {lang === "kn" ? "ಇನ್ನೂ ಪ್ರಕಟಿಸಬೇಕಿದೆ..." : "Yet to announce..."}
                 </li>
               </ul>
             </div>

@@ -1,9 +1,14 @@
 {
-  "production_version": "2.3.41",
-  "staged_version": "2.3.42",
+  "production_version": "2.3.42",
+  "staged_version": "2.3.43",
   "status": "DEPLOYED_TO_PRODUCTION",
   "pending_changes": [],
   "history": [
+    {
+      "version": "2.3.42",
+      "released_at": "2026-12-27T14:20:31+0000",
+      "description": "AKV Nuditaranga 2026 v2.3.42: Upcoming Events 2027 Section: Added Navodaya-2027, Habba-2027 (live acharyahabba.com link), and Labours day-2027 with 'Info Still loading' indicators and full Admin/Superadmin/Developer edit & create privileges; Nuditaranga 2027 & Schedule Year Tabs: Restored countdown to Nov 1, 2027 ('Nuditaranga-2027 begins in...'), added 2026 & 2027 year tabs in schedule with 'Loading with excitement....' for 2027, moved View Official Draft Poster inside 2026 tab, and updated Hero/Navbar/Footer branding & dates to 'Yet to announce...'; Removed Official Reel Contest 2026 banner and AKV-NT-11 from events list, and removed Explore 5-Day Schedule hero button"
+    },
     {
       "version": "2.3.41",
       "released_at": "2026-12-27T13:44:20+0000",

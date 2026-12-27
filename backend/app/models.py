@@ -274,6 +274,23 @@ class SocialPost(Base):
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
 
+class UpcomingEvent(Base):
+    __tablename__ = "upcoming_events"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    slug = Column(String, unique=True, index=True, nullable=False)
+    title = Column(String, nullable=False)
+    title_kn = Column(String, nullable=True, default="")
+    description = Column(Text, nullable=True, default="")
+    info = Column(Text, nullable=True, default="")
+    event_date = Column(String, nullable=True, default="")
+    external_link = Column(String, nullable=True, default="")
+    is_updated = Column(Boolean, default=False, nullable=False)
+    updated_by = Column(String, nullable=True, default="")
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
+
+
 # ==============================================================================
 # OFFICIAL ATTENDANCE SYSTEM (PARTICIPANTS & VOLUNTEERS)
 # ==============================================================================
